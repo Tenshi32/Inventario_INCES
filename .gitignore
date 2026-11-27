@@ -2,4 +2,5 @@
 src/controller/__pycache__
 src/model/__pycache__
 src/routers/__pycache__
+src/__pycache__
 

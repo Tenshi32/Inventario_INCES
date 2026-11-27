@@ -14,7 +14,7 @@ class MarcasController:
     def rastrear_marca(self, id):
         if not id:
             return None
-        return self.modelo.get_marca(id)
+        return self.modelo.get_marcas(id)
 
     def crear_marca(self, datos):
 
@@ -22,15 +22,16 @@ class MarcasController:
             datos['marca'],
             1,
         ]
+
         retorno = self.modelo.create_marca(valores)
 
         if retorno is not None:
 
-            return {"status": True, "mensaje": "Registro creado id: " + datos['cd_switches']}
+            return {"status": True, "mensaje": "Registro Creado", "IdFila": retorno}
         
         else:
 
-            return {"status": False, "mensaje": "No se pudo guardar el registro"}
+            return {"status": False, "mensaje": "No se pudo guardar la marca"}
 
     def editar_marca(self, datos):
         valores = [

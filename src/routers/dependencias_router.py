@@ -1,45 +1,27 @@
+from flask import Blueprint, request
 from controller.dependencias_controller import DependenciasController
-from flask import Blueprint, request, jsonify
+# Agrupa todas las rutas bajo el prefijo /dependencia
+dependencias_bp = Blueprint('dependencias', __name__, url_prefix='/dependencia')
 
-def dependencias(accion):
+@dependencias_bp.route('/crear', methods=['POST'])
+def crear_dependencia():
+    datos = request.get_json(silent=True) or {}
+    return DependenciasController.crear(datos)
 
-    if request.method == 'OPTIONS':
-        return '', 200
+@dependencias_bp.route('/listar', methods=['GET'])
+def listar_dependencias():
+    return DependenciasController.all()
 
-    ctrl = DependenciasController()
+@dependencias_bp.route('/rastrear/<int:id>', methods=['GET'])
+def rastrear_dependencia(id):
+    return DependenciasController.rastrear(id)
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            answer = ctrl.all_dependencias()
-            return jsonify(answer)
+@dependencias_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_dependencia(id):
+    datos = request.get_json(silent=True) or {}
+    return DependenciasController.editar(datos, id=id)
 
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para crear Dependencia:", datos_recibidos)
-            answer = ctrl.crear_dependencia(datos_recibidos)
-            return jsonify(answer)
-
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Dependencia:", datos_recibidos)
-            answer = ctrl.editar_dependencia(datos_recibidos)
-            return jsonify(answer)
-        
-        if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Dependencia:", datos_recibidos)
-            answer = ctrl.toggle_dependencia(datos_recibidos)
-            return jsonify(answer)
-
-
-    # DELETE -> Toggle (same behavior)
-    elif request.method == 'DELETE':
-        datos_recibidos = request.form.to_dict()
-        print("Datos que llegaron para toggle lineamiento (DELETE):", datos_recibidos)
-        answer = ctrl.eliminar_dependencia(datos_recibidos)
-        return jsonify(answer)
+@dependencias_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_dependencia(id):
+    datos = request.get_json(silent=True) or {}
+    return DependenciasController.eliminar(datos, id=id)
