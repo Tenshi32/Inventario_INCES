@@ -10,16 +10,25 @@ class DispositivosController:
         self.modelo = DispositivosModel()
         self.marcas = MarcasController()
         self.modelos = ModelosController()
-
+    
     #buscador todos los dispositivos
-    def all_dispositivos(self, offset, limit, search, estado, tipo):
-        return self.modelo.get_all_device(offset, limit, search, estado, tipo)
+    @staticmethod
+    def listar(datos):
+
+        offset = datos.get('offset', default=0, type=int)
+        limit = datos.get('limit', default=5, type=int)
+        search = datos.get('search', default="")
+        estado = datos.get('estado')
+        tipo = datos.get('tipo')
+        
+        return DispositivosModel.get_all_device(offset, limit, search, estado, tipo)
 
     #buscador dispositivos especifico por id
-    def rastrear_dispositivo(self, id):
+    @staticmethod
+    def buscar(id):
         if not id:
             return None
-        return self.modelo.get_device(id)
+        return DispositivosModel.get_device(id)
     
     #buscador dispositivos especifico por id y tipo de categoria
     def rastrear_dispositivo_est_trabajo(self, id, EstTrabajo):
@@ -79,7 +88,7 @@ class DispositivosController:
         return {"status": True}  #Validación exitosa
 
     # crear dispositivo
-    def crear_dispositivo(self, datos):
+    def crear(self, datos):
 
         ReponseMarca = self.marcas.crear_marca(datos)
 
@@ -132,7 +141,7 @@ class DispositivosController:
                 return {"status": False, "mensaje": "No se pudo guardar el registro"}
     
     # editar dispositivo
-    def editar_dispositivo(self, datos):
+    def editar(self, datos):
 
         ReponseMarca = self.marcas.crear_marca(datos)
 
@@ -202,7 +211,7 @@ class DispositivosController:
             return {"status": False, "mensaje": "No se pudo guardar el registro"}
     
     # eliminar dispositivo
-    def eliminar_dispositivo(self, datos):
+    def eliminar(self, datos):
 
         valores = [
             datos['id_dispositivo']

@@ -11,7 +11,6 @@ from routers.marcas_router import marcas
 from routers.estados_router import estados
 from routers.status_router import status
 from routers.modelos_router import modelos
-from routers.dispositivos_router import dispositivos
 from routers.estaciones_router import estacionesTrabajo
 
 app = Flask(__name__)
@@ -23,6 +22,12 @@ CORS(app) # Evita errores de bloqueo en el navegador
 from routers.dependencias_router import dependencias_bp
 
 app.register_blueprint(dependencias_bp)
+
+#------------------- DISPOSITIVOS ------------------
+from routers.dispositivos_router import dispositivos_bp
+
+app.register_blueprint(dispositivos_bp)
+
 
 #------------------- USUARIO ------------------
 @app.route('/Usuario/crear', methods=['POST', 'OPTIONS'])
@@ -87,26 +92,6 @@ def actualizar_marca(id):
 def eliminar_marca(id):
     return marcas('eliminar', id=id)
 
-#------------------- DISPOSITIVOS ------------------
-@app.route('/Dispositivos/crear', methods=['POST', 'OPTIONS'])
-def crear_dispositivo():
-    return dispositivos('crear')
-
-@app.route('/Dispositivos/listar', methods=['GET', 'OPTIONS'])
-def listar_dispositivos():
-    return dispositivos('listar')
-
-@app.route('/Dispositivos/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_dispositivo(id):
-    return dispositivos('obtener', id=id)
-
-@app.route('/Dispositivos/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_dispositivo(id):
-    return dispositivos('actualizar', id=id)
-
-@app.route('/Dispositivos/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_dispositivo(id):
-    return dispositivos('eliminar', id=id)
 
 #------------------- ESTACIONES DE TRABAJO ------------------
 @app.route('/EstacionesTrabajo/crear', methods=['POST', 'OPTIONS'])

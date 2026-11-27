@@ -445,7 +445,8 @@ $("#tablaDispositivos").on("click", ".DispositivoEditar", async function (event)
   // Manejo correcto del ID Hidden
   $("#id_dispositivo").remove();
 
-  let data = await GetDevice("Search?valorBuscar=" + $(this).data("id_dispositivo"));
+  let data = await GetDevice("buscar/" + $(this).data("id_dispositivo"));
+
   console.log(data)
   $("#formDispositivo").append(`<input type="hidden" id="id_dispositivo" name="id_dispositivo" value="${data.id_dispositivo}">`);
 
@@ -513,7 +514,7 @@ $("#tablaDispositivos").on("click", ".DispositivoEditar", async function (event)
 $("#tablaDispositivos").on("click", ".DispositivoVerDetalle", async function (event) {
   
   event.preventDefault();
-  let data = await GetDevice("Search?valorBuscar=" + $(this).data("id_dispositivo"));
+  let data = await GetDevice("buscar/" + $(this).data("id_dispositivo"));
   
   console.log(data)
   // 1. Extraer datos del elemento cliqueado
