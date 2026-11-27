@@ -3,17 +3,11 @@ from flask import request, jsonify
 
 def tipo_dispositivos(accion):
 
-    if request.method == 'OPTIONS':
-        return '', 200
-
     ctrl = TipoDispositivosController()
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            answer = ctrl.all_tipo_dispositivos()
-            return jsonify(answer)
-
+    answer = ctrl.all_tipo_dispositivos()
+    return jsonify(answer)
+""" 
     # POST -> Crear
     elif request.method == 'POST':
         if accion == 'Crear':
@@ -35,3 +29,4 @@ def tipo_dispositivos(accion):
             print("Datos que llegaron para editar Tipo de Dispositivo: ", datos_recibidos)
             answer = ctrl.toggle_tipo_dispositivo(datos_recibidos)
             return jsonify(answer)
+ """

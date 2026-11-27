@@ -8,24 +8,20 @@ def dispositivos(accion):
         return '', 200
 
     ctrl = DispositivosController()
+    offset = request.args.get('offset', default=0, type=int)
+    limit = request.args.get('limit', default=5, type=int)
+    search = request.args.get('search', default="")
+    estado = request.args.get('estado')
+    tipo = request.args.get('tipo')
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            offset = request.args.get('offset', default=0, type=int)
-            limit = request.args.get('limit', default=5, type=int)
-            search = request.args.get('search', default="")
-            estado = request.args.get('estado')
-            tipo = request.args.get('tipo')
+    answer = ctrl.all_dispositivos(offset, limit, search, estado, tipo)
 
-            answer = ctrl.all_dispositivos(offset, limit, search, estado, tipo)
-
-            return jsonify({
-            "recordsTotal": answer[1],
-            "recordsFiltered":  answer[1],
-            "data": answer[0]
-            })
-        
+    return jsonify({
+    "recordsTotal": answer[1],
+    "recordsFiltered":  answer[1],
+    "data": answer[0]
+    })
+"""      
         if accion == 'Search':
             valorBuscar = request.args.get('valorBuscar')
             print("Datos que llegaron para buscar dispositivo por código:", valorBuscar)
@@ -67,3 +63,4 @@ def dispositivos(accion):
         print("Datos que llegaron para eliminar Dispositivo: ", datos_recibidos)
         answer = ctrl.eliminar_dispositivo(datos_recibidos)
         return jsonify(answer)
+ """

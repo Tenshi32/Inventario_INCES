@@ -24,7 +24,7 @@ async function datosTipoDispositivos() {
   let contenido;
   let data;
 
-  data = await GetTipoDispositivo("All");
+  data = await GetTipoDispositivo("listar");
 
   TipoDispositivoBuscados = Object.values(data);
 
