@@ -9,7 +9,7 @@ const pathDipositivo = "Dispositivos"
 
 export function GetAjaxDevice(){
     return {
-    url: `${window.CONFIG.API_URL}/Dispositivos/All`, // La ruta a tu script o backend
+    url: `${window.CONFIG.API_URL}/Dispositivos/listar`, // La ruta a tu script o backend
     type: 'GET',
     data: function (d) {
 
