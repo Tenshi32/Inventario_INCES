@@ -20,8 +20,8 @@ function consultarInterno() {
       let inoperativos = 0;
       let ultimoCodigo = "-";
 
-      if ($.fn.DataTable.isDataTable('#MyTable')) {
-        $('#MyTable').DataTable().destroy();
+      if ($.fn.DataTable.isDataTable('#MyTableUser')) {
+        $('#MyTableUser').DataTable().destroy();
       }
 
       // Hay que buscar por orden de fecha
@@ -57,7 +57,6 @@ function consultarInterno() {
            <i class="bi bi-pencil me-2"></i>Editar 
           </a>
           `
-
         contenido += `
                         <tr class="border-bottom border-gray-100">
                           <td class="ps-4 py-3">
@@ -69,26 +68,14 @@ function consultarInterno() {
                           <td>
                             <span class="badge bg-light text-dark border border-gray-200">${item.apellido || 'N/A'}</span>
                           </td>
-
-                          <td class="text-muted font-monospace small">${item.correo || 'S/N'}</td>
-
                           <td>
                             <code class="text-primary-emphasis bg-primary-subtle px-2 py-1 rounded small font-monospace">
                               ${item.cargo}
                             </code>
                           </td>
 
-                          <td class="text-center">
-                            <span class="badge rounded-pill px-3 py-2">
-                              ${item.telefono}
-                            </span>
-                          </td>
-
                           <td class="pe-4 text-end">
-                           
-
-                                ${optionsActiosUsuario(item, textoAccion, optionEditar)}
-                        
+                            ${optionsActiosUsuario(item, textoAccion, optionEditar)}
                           </td>
                         </tr>
                       `;
@@ -96,7 +83,7 @@ function consultarInterno() {
       // Inyectamos las filas
       tabla.innerHTML = contenido;
 
-      initializeDataTable('#MyTable');
+      initializeDataTable('#MyTableUser');
       document.getElementById("totalDevice").textContent = total;
       document.getElementById("operativoCount").textContent = operativos;
       document.getElementById("inoperativoCount").textContent = inoperativos;
@@ -114,7 +101,7 @@ function ValidacionUnicoUsuario(id_campo) {
 
   if (valorCampo.length >= 3) {
 
-    const url = "http://localhost:5000/Usuario/Existencia?valorBuscar=" + valorCampo ;
+    const url = "http://localhost:5000/Usuario/Existencia?valorBuscar=" + valorCampo;
 
     fetch(url, {
       method: "GET",
@@ -141,28 +128,28 @@ function ValidacionUnicoUsuario(id_campo) {
 
 $(document).ready(function () {
 
-  $('#togglePassword').on('click', function() {
+  // $('#togglePassword').on('click', function() {
 
-    const passwordInput = $('#password');
-    const icon = $('#togglePasswordIcon');
-    const iconLock = $('#toggleLockdIcon');
-    
-    if (passwordInput.attr('type') === 'password') {
-      passwordInput.attr('type', 'text');
-      icon.removeClass('bi-eye').addClass('bi-eye-slash');
-      iconLock.removeClass('bi-unlock').addClass('bi-lock');
-    } else {
-      passwordInput.attr('type', 'password');
-      icon.removeClass('bi-eye-slash').addClass('bi-eye');
-      iconLock.removeClass('bi-lock').addClass('bi-unlock');
-    }
-  });
+  //   const passwordInput = $('#password');
+  //   const icon = $('#togglePasswordIcon');
+  //   const iconLock = $('#toggleLockdIcon');
+
+  //   if (passwordInput.attr('type') === 'password') {
+  //     passwordInput.attr('type', 'text');
+  //     icon.removeClass('bi-eye').addClass('bi-eye-slash');
+  //     iconLock.removeClass('bi-unlock').addClass('bi-lock');
+  //   } else {
+  //     passwordInput.attr('type', 'password');
+  //     icon.removeClass('bi-eye-slash').addClass('bi-eye');
+  //     iconLock.removeClass('bi-lock').addClass('bi-unlock');
+  //   }
+  // });
 
   var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
 
   initializeTooltips(tooltipTriggerList)
 
-  initializeDataTable("#MyTable")
+  initializeDataTable("#MyTableUser")
 
   $.validator.addMethod("strongPassword", function (value, element) {
     return this.optional(element) || /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/.test(value);
@@ -224,13 +211,13 @@ $(document).ready(function () {
     }
   });
 
-  consultarInterno()
+  // consultarInterno()
 
 });
 
 function BuscarUsuario() {
 
-  fetch("http://localhost:5000/Usuario/Ratrear?valorBuscar=" + document.getElementById("id_usuario").value, {
+  fetch("http://localhost:5000/Internos/Ratrear?valorBuscar=" + document.getElementById("id_interno").value, {
     method: "GET",
   })
     .then(response => {
@@ -283,24 +270,32 @@ $("#formInterno").on("submit", function (event) {
   const accion = $("#buttomInterno").attr("action");
 
   if (accion === "edit") {
+    alert("editar")
     // Acción para EDITAR
-    ActionCreateEdit(
-      "formInterno",
-      "http://127.0.0.1:5000/Interno/Editar",
-      "PUT",
-      consultarInterno
-    );
+    // ActionCreateEdit(
+    //   "formInterno",
+    //   "http://127.0.0.1:5000/Interno/Editar",
+    //   "PUT",
+    //   consultarInterno
+    // );
 
-    $("#InternoModal").modal("hide");
+    // $("#InternoModal").modal("hide");
 
   } else {
+    // alert("crear")
     // Acción por defecto: CREAR (incluso si action no está definido aún)
     ActionCreateEdit(
       "formInterno",
       "http://127.0.0.1:5000/Interno/Crear",
       "POST",
-      consultarInterno
+      // consultarInterno
     );
+    $("#InternoModal").modal("hide");
+    $("#cedulaInterno").val("");
+    $("#nombreInterno").val("");
+    $("#apellidoInterno").val("");
+    $("#password").val("");
+    $("#passwordConfirm").val("");
   }
 
 
@@ -309,31 +304,31 @@ $("#formInterno").on("submit", function (event) {
 // ==========================================
 // 1. EVENTO PARA NUEVO REGISTRO (CREAR)
 // ==========================================
-$('#DivInterno').on("click", "#openCreate", function (event) {
-  // Resetear el formulario completamente
-  const form = document.getElementById("formInterno");
-  if (form) form.reset();
+// $('#DivInterno').on("click", "#openCreate", function (event) {
+//   // Resetear el formulario completamente
+//   const form = document.getElementById("formInterno");
+//   if (form) form.reset();
 
-  $("#ModalLabel").text("Crear Interno");
+//   $("#ModalLabel").text("Crear Interno");
 
-  // Forzar vaciado de inputs clave e hidden
-  $("#created").val("");
+//   // Forzar vaciado de inputs clave e hidden
+//   $("#created").val("");
 
-  $("#passwordFields").show();
-  $("#passwordConfirmFields").show();
+//   $("#passwordFields").show();
+//   $("#passwordConfirmFields").show();
 
-  $("#password").val("");
-  $("#passwordConfirm").val("");
-  $("#id_rol_interno").val("1");
+//   $("#password").val("");
+//   $("#passwordConfirm").val("");
+//   $("#id_rol_interno").val("1");
 
-  // Configurar el botón maestro para creación
-  $("#buttomMaster")
-    .text("Guardar Interno")
-    .removeClass("btn-warning")
-    .addClass("btn-primary").attr("action", "create");
+//   // Configurar el botón maestro para creación
+//   $("#buttomMaster")
+//     .text("Guardar Interno")
+//     .removeClass("btn-warning")
+//     .addClass("btn-primary").attr("action", "create");
 
-  $("#InternoModal").modal("show");
-});
+//   $("#InternoModal").modal("show");
+// });
 
 // ==========================================
 // 2. EVENTO PARA LLENAR EL FORMULARIO (EDITAR)

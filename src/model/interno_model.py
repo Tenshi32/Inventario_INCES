@@ -17,9 +17,10 @@ class InternoModel:
          row = self.cursor.fetchone()
          return row
     def get_interno(self, id):
-        sql = "SELECT * FROM interno " \
-        "INNER JOIN usuarios ON usuarios.cedula = interno.id_usuario_cedula"
-        self.cursor.execute(sql, (id, id))
+        sql = "SELECT * FROM interno WHERE id_interno = %s "
+        self.cursor.execute(sql, (id,))
+        # sql = "SELECT * FROM interno INNER JOIN usuarios ON usuarios.cedula = interno.id_usuario_cedula"
+        # self.cursor.execute(sql, (id, id))
 
         row = self.cursor.fetchone()
         return row
