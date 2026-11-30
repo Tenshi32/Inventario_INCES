@@ -7,29 +7,45 @@ from routers.tipo_servicios_router import tipo_servicios
 from routers.tipo_dispositivos_router import tipo_dispositivos
 from routers.tipo_consumibles_router import tipo_consumibles
 from routers.usuario_router import usuario
-from routers.marcas_router import marcas
-from routers.estados_router import estados
-from routers.status_router import status
 from routers.modelos_router import modelos
-from routers.estaciones_router import estacionesTrabajo
 
 app = Flask(__name__)
 CORS(app) # Evita errores de bloqueo en el navegador 
 
 #------------------- RUTAS ------------------
 
-#------------------- DEPENDENCIAS ------------------
+#------------------- 1) DEPENDENCIAS ------------------
 from routers.dependencias_router import dependencias_bp
 
 app.register_blueprint(dependencias_bp)
 
-#------------------- DISPOSITIVOS ------------------
+#------------------- 2) DISPOSITIVOS ------------------
 from routers.dispositivos_router import dispositivos_bp
 
 app.register_blueprint(dispositivos_bp)
 
+#------------------- 3) ESTACIONES DE TRABAJO ------------------
+from routers.estaciones_router import estaciones_bp
 
-#------------------- USUARIO ------------------
+app.register_blueprint(estaciones_bp)
+
+#------------------- 4) ESTADOS ------------------
+from routers.estados_router import estados_bp
+
+app.register_blueprint(estados_bp)
+
+#------------------- 5) MARCAS ------------------
+from routers.marcas_router import marcas_bp
+
+app.register_blueprint(marcas_bp)
+
+#------------------- 6) STATUS ------------------
+from routers.status_router import status_bp
+
+app.register_blueprint(status_bp)
+
+
+#------------------- 7) USUARIO ------------------
 @app.route('/Usuario/crear', methods=['POST', 'OPTIONS'])
 def crear_usuario():
     return usuario('crear')
@@ -71,48 +87,7 @@ def actualizar_modelo(id):
 def eliminar_modelo(id):
     return modelos('eliminar', id=id)
 
-#------------------- MARCAS ------------------
-@app.route('/Marcas/crear', methods=['POST', 'OPTIONS'])
-def crear_marca():
-    return marcas('crear')
 
-@app.route('/Marcas/listar', methods=['GET', 'OPTIONS'])
-def listar_marcas():
-    return marcas('listar')
-
-@app.route('/Marcas/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_marca(id):
-    return marcas('obtener', id=id)
-
-@app.route('/Marcas/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_marca(id):
-    return marcas('actualizar', id=id)
-
-@app.route('/Marcas/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_marca(id):
-    return marcas('eliminar', id=id)
-
-
-#------------------- ESTACIONES DE TRABAJO ------------------
-@app.route('/EstacionesTrabajo/crear', methods=['POST', 'OPTIONS'])
-def crear_estacion_trabajo():
-    return estacionesTrabajo('crear')
-
-@app.route('/EstacionesTrabajo/listar', methods=['GET', 'OPTIONS'])
-def listar_estaciones_trabajo():
-    return estacionesTrabajo('listar')
-
-@app.route('/EstacionesTrabajo/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_estacion_trabajo(id):
-    return estacionesTrabajo('obtener', id=id)
-
-@app.route('/EstacionesTrabajo/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_estacion_trabajo(id):
-    return estacionesTrabajo('actualizar', id=id)
-
-@app.route('/EstacionesTrabajo/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_estacion_trabajo(id):
-    return estacionesTrabajo('eliminar', id=id)
 
 #------------------- TIPO DE SERVICIOS ------------------
 @app.route('/tipo_servicios/crear', methods=['POST', 'OPTIONS'])
@@ -177,47 +152,7 @@ def actualizar_tipo_consumible(id):
 def eliminar_tipo_consumible(id):
     return tipo_consumibles('eliminar', id=id)
 
-#------------------- ESTADOS ------------------
-@app.route('/estados/crear', methods=['POST', 'OPTIONS'])
-def crear_estado():
-    return estados('crear')
 
-@app.route('/estados/listar', methods=['GET', 'OPTIONS'])
-def listar_estados():
-    return estados('listar')
-
-@app.route('/estados/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_estado(id):
-    return estados('obtener', id=id)
-
-@app.route('/estados/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_estado(id):
-    return estados('actualizar', id=id)
-
-@app.route('/estados/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_estado(id):
-    return estados('eliminar', id=id)
-
-#------------------- STATUS ------------------
-@app.route('/Status/crear', methods=['POST', 'OPTIONS'])
-def crear_status():
-    return status('crear')
-
-@app.route('/Status/listar', methods=['GET', 'OPTIONS'])
-def listar_status():
-    return status('listar')
-
-@app.route('/Status/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_status(id):
-    return status('obtener', id=id)
-
-@app.route('/Status/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_status(id):
-    return status('actualizar', id=id)
-
-@app.route('/Status/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_status(id):
-    return status('eliminar', id=id)
 
 if __name__ == '__main__':
     app.run(debug=True, threaded=True, host='127.0.0.1', port=5000)

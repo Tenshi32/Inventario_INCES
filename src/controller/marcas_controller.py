@@ -3,27 +3,22 @@ import random
 
 class MarcasController:
 
-    def __init__(self):
-        # Instantiate the model here (lazy DB connection inside model)
-        self.modelo = MarcasModel()
+    def all(self):
+        return MarcasModel.get_all()
 
-
-    def all_marcas(self):
-        return self.modelo.get_all_marcas()
-
-    def rastrear_marca(self, id):
+    def rastrear(self, id):
         if not id:
             return None
-        return self.modelo.get_marcas(id)
+        return MarcasModel.get(id)
 
-    def crear_marca(self, datos):
+    def crear(self, datos):
 
         valores = [
             datos['marca'],
             1,
         ]
 
-        retorno = self.modelo.create_marca(valores)
+        retorno = MarcasModel.create(valores)
 
         if retorno is not None:
 
@@ -33,12 +28,12 @@ class MarcasController:
 
             return {"status": False, "mensaje": "No se pudo guardar la marca"}
 
-    def editar_marca(self, datos):
+    def editar(self, datos):
         valores = [
             datos['marca'],
             datos['id_marcas']
         ]
-        retorno = self.modelo.update_marca(valores)
+        retorno = MarcasModel.update(valores)
 
         if retorno is not None:
 
@@ -48,12 +43,12 @@ class MarcasController:
 
             return {"status": False, "mensaje": "No se pudo guardar el registro"}
 
-    def toggle_marca(self, datos):
+    def toggle(self, datos):
         valores = [
             datos['id_status'],
             datos['id_marcas']
         ]
-        retorno = self.modelo.toggle_marca(valores)
+        retorno = MarcasModel.toggle(valores)
 
         if retorno is not None:
 

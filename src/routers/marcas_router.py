@@ -1,41 +1,32 @@
 from controller.marcas_controller import MarcasController
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request
 
-def marcas(accion):
+marcas_bp = Blueprint('marcas', __name__, url_prefix='/marcas')
 
-    if request.method == 'OPTIONS':
-        return '', 200
+@marcas_bp.route('/crear', methods=['POST'])
+def crear_marca():
+    datos = request.get_json(silent=True) or {}
+    return MarcasController.crear(datos)
 
-    ctrl = MarcasController()
+@marcas_bp.route('/listar', methods=['GET'])
+def listar_marcas():
+    return MarcasController.all()
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            answer = ctrl.all_marcas()
-            return jsonify(answer)
-        if accion == 'Buscar':
+    """  if accion == 'Buscar':
             query = request.args.get('q', '').strip()
             answer = ctrl.rastrear_marca(query)
-            return jsonify({"results": answer})
+            return jsonify({"results": answer}) """
+    
+@marcas_bp.route('/rastrear/<int:id>', methods=['GET'])
+def rastrear_estacion(id):
+    return MarcasController.rastrear(id)
 
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para crear Marca:", datos_recibidos)
-            answer = ctrl.crear_marca(datos_recibidos)
-            return jsonify(answer)
+@marcas_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_estacion(id):
+    datos = request.get_json(silent=True) or {}
+    return MarcasController.editar(datos, id=id)
 
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Marca:", datos_recibidos)
-            answer = ctrl.editar_marca(datos_recibidos)
-            return jsonify(answer)
-        
-        if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para toggle Marca:", datos_recibidos)
-            answer = ctrl.toggle_marca(datos_recibidos)
-            return jsonify(answer)
+@marcas_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_estacion(id):
+    datos = request.get_json(silent=True) or {}
+    return MarcasController.eliminar(datos, id=id)

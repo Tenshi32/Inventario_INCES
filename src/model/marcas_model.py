@@ -6,7 +6,7 @@ class MarcasModel:
         self.db = DbConnect().connect()
 
     #buscador marca especifica por id
-    def get_marca(self, id):
+    def get(self, id):
         sql = "SELECT * FROM marcas WHERE id_marcas = %s"
         self.cursor.execute(sql, (id))
 
@@ -14,7 +14,7 @@ class MarcasModel:
         return row
 
         #buscador marca especifica por id
-    def get_marcas(self, id):
+    def gets(self, id):
         cursor = self.db.cursor(dictionary=True)
         sql = ("SELECT id_marcas AS id, marca AS text FROM marcas WHERE marca LIKE UPPER(%s) LIMIT 10")
         search_term = f"%{id}%"
@@ -24,7 +24,7 @@ class MarcasModel:
         return row
 
     #buscador all de marcas
-    def get_all_marcas(self):
+    def get_all(self):
         cursor = self.db.cursor(dictionary=True)
 
         sql = "SELECT id_marcas, marca FROM marcas " \
@@ -34,7 +34,7 @@ class MarcasModel:
         all_marcas = cursor.fetchall() 
         return all_marcas
 
-    def existe_marca(self, dato):
+    def existe(self, dato):
         cursor = self.db.cursor(dictionary=True)
         sqlValidar = "SELECT id_marcas FROM marcas WHERE UPPER(marca) = UPPER(%s)"
         cursor.execute(sqlValidar,(dato,))
@@ -42,10 +42,9 @@ class MarcasModel:
         cursor.close()
         return respuesta
 
-
-    def create_marca(self, datos):
+    def create(self, datos):
     
-        respuestaValidacion = self.existe_marca(datos[0])
+        respuestaValidacion = self.existe(datos[0])
 
         if respuestaValidacion is not None and respuestaValidacion != "":
             return respuestaValidacion["id_marcas"]
@@ -66,7 +65,7 @@ class MarcasModel:
             print(f"Error inesperado: {e}")
             return None
 
-    def update_marca(self, datos):
+    def update(self, datos):
         sql = "UPDATE marcas SET marca = %s " \
         "WHERE id_marcas = %s"
 
@@ -80,7 +79,7 @@ class MarcasModel:
             print(f"Error inesperado: {e}")
             return None
         
-    def toggle_marca(self, datos):
+    def toggle(self, datos):
             sql = "UPDATE marcas SET estado_marca = %s " \
             "WHERE id_marcas = %s"
     

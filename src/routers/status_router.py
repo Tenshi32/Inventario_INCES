@@ -1,37 +1,27 @@
 from controller.status_controller import StatusController
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request
 
-def status(accion):
+status_bp = Blueprint('status', __name__, url_prefix='/status')
 
-    if request.method == 'OPTIONS':
-        return '', 200
+@status_bp.route('/crear', methods=['POST'])
+def crear_status():
+    datos = request.get_json(silent=True) or {}
+    return StatusController.crear(datos)
 
-    ctrl = StatusController()
+@status_bp.route('/listar', methods=['GET'])
+def listar_status():
+    return StatusController.all()
+    
+@status_bp.route('/rastrear/<int:id>', methods=['GET'])
+def rastrear_status(id):
+    return StatusController.rastrear(id)
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            answer = ctrl.all_status()
-            return jsonify(answer)
+@status_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_status(id):
+    datos = request.get_json(silent=True) or {}
+    return StatusController.editar(datos, id=id)
 
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para crear statu:", datos_recibidos)
-            answer = ctrl.crear_status(datos_recibidos)
-            return jsonify(answer)
-
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar statu:", datos_recibidos)
-            answer = ctrl.editar_status(datos_recibidos)
-            return jsonify(answer)
-        
-"""         if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para toggle statu:", datos_recibidos)
-            answer = ctrl.toggle_statu(datos_recibidos)
-            return jsonify(answer) """
+@status_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_status(id):
+    datos = request.get_json(silent=True) or {}
+    return StatusController.eliminar(datos, id=id)

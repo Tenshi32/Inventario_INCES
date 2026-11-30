@@ -1,27 +1,22 @@
 from model.estado_model import EstadosModel
-import random
 
 class EstadosController:
 
-    def __init__(self):
-        # Instantiate the model here (lazy DB connection inside model)
-        self.modelo = EstadosModel()
+    def all(self):
+        return EstadosModel.get_all()
 
-    def all_estados(self):
-        return self.modelo.get_all_estados()
-
-    def rastrear_estado(self, id):
+    def rastrear(self, id):
         if not id:
             return None
-        return self.modelo.get_estado(id)
+        return EstadosModel.get(id)
 
-    def crear_estado(self, datos):
+    def crear(self, datos):
 
         valores = [
             datos['estado'],
         ]
 
-        retorno = self.modelo.create_estado(valores)
+        retorno = EstadosModel.create(valores)
 
         if retorno is not None:
 
@@ -31,12 +26,12 @@ class EstadosController:
 
             return {"status": False, "mensaje": "No se pudo guardar el registro"}
 
-    def editar_estado(self, datos):
+    def editar(self, datos):
         valores = [
             datos['estado'],
             datos['id_estado']
         ]
-        retorno = self.modelo.update_estado(valores)
+        retorno = EstadosModel.update(valores)
 
         if retorno is not None:
 
@@ -46,12 +41,12 @@ class EstadosController:
 
             return {"status": False, "mensaje": "No se pudo guardar el registro"}
 
-    def toggle_estado(self, datos):
+    def toggle(self, datos):
         valores = [
             datos['id_status'],
             datos['id_estado']
         ]
-        retorno = self.modelo.toggle_estado(valores)
+        retorno = EstadosModel.toggle(valores)
 
         if retorno is not None:
 
