@@ -33,7 +33,12 @@ class DispositivosController:
 
     #buscador si existe dispositivo por tipo de categoria y valor (codigo o serial)
     def existe(self, tipo_dispositivo, valor):
-        return self.modelo.get_dispositivo_if_exist(tipo_dispositivo, valor)
+        resultado = self.modelo.get_dispositivo_if_exist(tipo_dispositivo, valor)
+         
+        if resultado is None:
+            return {"existe": False, "status": False}
+        else:
+            return {"existe": True, "status": True}
 
     #Validacion de Campos para Crear o Editar Dispositivo
     def validation_field(self, datos):
@@ -85,13 +90,12 @@ class DispositivosController:
         marcas = MarcasController()
         modelos = ModelosController()
 
-        ReponseMarca = marcas.crear_marca(datos)
-
+        ReponseMarca = marcas.crear(datos)
         if ReponseMarca is not None: 
             datos["marca_modelo"] = ReponseMarca["IdFila"]
             datos["marca_producto"] = ReponseMarca["IdFila"]
 
-        ReponseModelo = modelos.crear_modelo(datos)
+        ReponseModelo = modelos.crear(datos)
         if ReponseModelo is not None: 
             datos["modelo_producto"] = ReponseModelo["IdFila"]
     
@@ -120,7 +124,7 @@ class DispositivosController:
     def crear(self, datos):
 
         validaciones = self.validation_field(datos)
-
+        
         if not validaciones["status"]:
             
             return validaciones
@@ -128,14 +132,14 @@ class DispositivosController:
         else:
 
             self.validation_marca_modelo(datos)
-
+            
             valores = self.list_field(datos)
-
+            
             retorno = self.modelo.create_device(valores)
-
+            
             if retorno is not None:
 
-                return {"status": True, "mensaje": "Registro creado el dispositivo de id: " + retorno['id_dispositivo'], "retorno": retorno}
+                return {"status": True, "mensaje": "Registro creado el dispositivo de id: " + str(retorno['id_dispositivo']), "retorno": retorno}
 
             else:
 
@@ -170,21 +174,21 @@ class DispositivosController:
     
     # cambiar estado dispositivo
     def estado(self, datos, id):
-        
-        datos['id_dispositivo'] = str(id)
+
+        print(datos)
 
         valores = [
-            datos['status'],
-            datos['id_dispositivo']
+            datos,
+            id,
         ]
 
         retorno = self.modelo.status_device(valores)
-
+        print(retorno)
         if retorno is not None:
 
-            status_device = 'Inoperativo' if datos['status'] == '2' else ('Operativo' if datos['status'] == '1' else 'Desincorporado')
+            status_device = 'Inoperativo' if datos == 2 else ('Operativo' if datos == 1 else 'Dañado')
 
-            return {"status": True, "mensaje": "se cambio el estado a "+ status_device +" del dispositivo de id: " + datos['id_dispositivo']}
+            return {"status": True, "mensaje": "se cambio el estado a "+ status_device +" del dispositivo de id: " + str(id), "retorno": retorno}
         
         else:
 

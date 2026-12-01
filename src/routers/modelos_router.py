@@ -13,7 +13,6 @@ def listar_modelos():
 #EndPoint para rastrear por Marca 
 @modelos_bp.route('/rastrear/<int:id>', methods=['GET'])
 def rastrear_modelo(id):
-   
     answer = ctrl.rastrear(id)
     return jsonify(answer)
 
@@ -32,7 +31,7 @@ def crear_modelo():
 @modelos_bp.route('/estado/<int:id>', methods=['PUT'])
 def estado_modelo(id):
     datos = request.get_json(silent=True) or {}
-    return ctrl.estado(id, datos)
+    return ctrl.estado(datos, id=id)
 
 #EndPoint para Actualizar
 @modelos_bp.route('/actualizar/<int:id>', methods=['PUT'])
@@ -44,4 +43,4 @@ def actualizar_modelo(id):
 @modelos_bp.route('/eliminar/<int:id>', methods=['DELETE'])
 def eliminar_modelo(id):
     datos = request.get_json(silent=True) or {}
-    return ctrl.eliminar(datos, id=id)
+    return ctrl.eliminar(id=id)

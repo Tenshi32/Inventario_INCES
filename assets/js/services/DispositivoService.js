@@ -38,7 +38,7 @@ export async function GetDevice(endpoint) {
 }
 
 export function PostDevice(datos) {
-  return request(`${pathDipositivo}/Crear`, "POST", datos);
+  return request(`${pathDipositivo}/crear`, "POST", datos);
 }
 
 export async function PutDevice(datos, endpoint) {

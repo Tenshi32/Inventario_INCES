@@ -23,9 +23,8 @@ def rastrear_dispositivo(id):
     return ctrl.rastrear(id, tipo_dispositivo)
 
 #EndPoint para Cambiar el Estado del Dispositivo
-@dispositivos_bp.route('/existe/<int:id>', methods=['GET'])
-def existe_dispositivo(id):
-    tipo_dispositivo = request.args.get('tipo_dispositivo')
+@dispositivos_bp.route('/existe/<string:id>/<int:tipo_dispositivo>', methods=['GET'])
+def existe_dispositivo(tipo_dispositivo, id):
     return ctrl.existe(tipo_dispositivo, id)
 
 #EndPoint para Crear el Dispositivo
@@ -49,4 +48,4 @@ def actualizar_dispositivo(id):
 #EndPoint para Eliminar el Dispositivo
 @dispositivos_bp.route('/eliminar/<int:id>', methods=['DELETE'])
 def eliminar_dispositivo(id):
-    return ctrl.eliminar(id)
+    return ctrl.eliminar(id=id)

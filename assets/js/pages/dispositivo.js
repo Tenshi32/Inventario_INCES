@@ -348,7 +348,7 @@ async function actualizarFilaDataTable(nuevoDispositivo, ModelosBuscados, TipoDi
 
   nuevoDispositivo.serial = nuevoDispositivo.serial_producto;
 
-  let Retorno = await PutDevice(nuevoDispositivo, "Editar")
+  let Retorno = await PutDevice(nuevoDispositivo, "actualizar/"+nuevoDispositivo.id_dispositivo)
 
   let filaEncontrada = null;
   tabla.rows().every(function (rowIdx, tableLoop, rowLoop) {
@@ -558,10 +558,48 @@ $("#tablaDispositivos").on("click", ".DispositivoVerDetalle", async function (ev
 });
 
 // Cambiar estado Operativo / Inoperativo
-$("#tablaDispositivos").on("click", ".Toggle", function (event) {
+$("#tablaDispositivos").on("click", ".Toggle", async function (event) {
+  event.preventDefault();
+  const tabla = $("#MyTableDispositivo").DataTable();
+
   const id = $(this).data("id");
   const statusActual = $(this).data("status");
+  const nuevoStatus = statusActual == 1 ? 2 : statusActual == 2 ? 1 : 3;
 
-  ActionToggle(statusActual, id);
-  
+  let retorno = await PutDevice(nuevoStatus, "estado/"+id)
+
+  let filaEncontrada = null;
+  tabla.rows().every(function (rowIdx, tableLoop, rowLoop) {
+    let dataRow = this.data();
+    // Comparamos el ID del dispositivo actual con el que estamos editando
+    if (dataRow.id_dispositivo == retorno.retorno.id_dispositivo) {
+      filaEncontrada = this; // Guardamos la instancia correcta de la fila de DataTables
+    }
+  });
+
+  filaEncontrada.data(retorno.retorno).draw(false);
+
+});
+
+// Cambiar estado Operativo / Inoperativo
+$("#tablaDispositivos").on("click", ".Delete", async function (event) {
+  event.preventDefault();
+
+  const tabla = $("#MyTableDispositivo").DataTable();
+
+  const id = $(this).data("id");
+
+  let retorno = await DeleteDevice("eliminar/"+id)
+
+  let filaEncontrada = null;
+  tabla.rows().every(function (rowIdx, tableLoop, rowLoop) {
+    let dataRow = this.data();
+    // Comparamos el ID del dispositivo actual con el que estamos editando
+    if (dataRow.id_dispositivo == retorno.retorno.id_dispositivo) {
+      filaEncontrada = this; // Guardamos la instancia correcta de la fila de DataTables
+    }
+  });
+
+  filaEncontrada.data(retorno.retorno).draw(false);
+
 });
