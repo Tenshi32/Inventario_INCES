@@ -1,39 +1,27 @@
 from controller.tipo_servicios_controller import TipoServiciosController
-from flask import Blueprint, request, jsonify
-from model.db_connect import DbConnect
+from flask import Blueprint, request
 
-def tipo_servicios(accion):
+tipo_servicios_bp = Blueprint('tipo_servicios', __name__, url_prefix='/tipo-servicios')
 
-    if request.method == 'OPTIONS':
-        return '', 200
+@tipo_servicios_bp.route('/crear', methods=['POST'])
+def crear_tipo_servicio():
+    datos = request.get_json(silent=True) or {}
+    return TipoServiciosController.crear(datos)
 
-    ctrl = TipoServiciosController()
+@tipo_servicios_bp.route('/listar', methods=['GET'])
+def listar_tipo_servicios():
+    return TipoServiciosController.all()
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            answer = ctrl.all_tipo_servicios()
-            return jsonify(answer)
+@tipo_servicios_bp.route('/rastrear/<int:id>', methods=['GET'])
+def rastrear_tipo_servicio(id):
+    return TipoServiciosController.rastrear(id)
 
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para crear Tipo de Servicio:", datos_recibidos)
-            answer = ctrl.crear_tipo_servicio(datos_recibidos)
-            return jsonify(answer)
+@tipo_servicios_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_tipo_servicio(id):
+    datos = request.get_json(silent=True) or {}
+    return TipoServiciosController.editar(datos, id=id)
 
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Tipo de Servicio:", datos_recibidos)
-            answer = ctrl.editar_tipo_servicio(datos_recibidos)
-            return jsonify(answer)
-
-        if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para Cambiar el status de Tipo de Servicio:", datos_recibidos)
-            answer = ctrl.toggle_tipo_servicio(datos_recibidos)
-            return jsonify(answer)
-            
+@tipo_servicios_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_tipo_servicio(id):
+    datos = request.get_json(silent=True) or {}
+    return TipoServiciosController.eliminar(datos, id=id)

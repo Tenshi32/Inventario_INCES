@@ -13,7 +13,7 @@ let TipoDispositivoBuscados = [];
 
 function datosMarcas() {
 
-  let PeticionAjax = GetAjaxMarca("Buscar")
+  let PeticionAjax = GetAjaxMarca("rastrear")
   initSelect2Buscador("marca_producto", "DispositivoModal", PeticionAjax);
 
 }
@@ -271,7 +271,7 @@ $(document).on("change", "#marca_producto", async function () {
 
     ModelosBuscados =[]
 
-    const datos = await GetModelo("ForDivice?marca=" + marcaId)
+    const datos = await GetModelo("rastrear/" + marcaId)
 
     ModelosBuscados = Object.values(datos);
 

@@ -2,13 +2,6 @@ from flask import Flask, request, jsonify, session, make_response, send_from_dir
 from flask_cors import CORS
 import os
 
-#Controllers 
-from routers.tipo_servicios_router import tipo_servicios
-from routers.tipo_dispositivos_router import tipo_dispositivos
-from routers.tipo_consumibles_router import tipo_consumibles
-from routers.usuario_router import usuario
-from routers.modelos_router import modelos
-
 app = Flask(__name__)
 CORS(app) # Evita errores de bloqueo en el navegador 
 
@@ -44,114 +37,25 @@ from routers.status_router import status_bp
 
 app.register_blueprint(status_bp)
 
+#------------------- 7) TIPO DE SERVICIOS ------------------
+from routers.tipo_servicios_router import tipo_servicios_bp
 
-#------------------- 7) USUARIO ------------------
-@app.route('/Usuario/crear', methods=['POST', 'OPTIONS'])
-def crear_usuario():
-    return usuario('crear')
+app.register_blueprint(tipo_servicios_bp)
 
-@app.route('/Usuario/listar', methods=['GET', 'OPTIONS'])
-def listar_usuarios():
-    return usuario('listar')
+#------------------- 8) TIPO DE DISPOSITIVOS ------------------
+from routers.tipo_dispositivos_router import tipo_dispositivos_bp
 
-@app.route('/Usuario/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_usuario(id):
-    return usuario('obtener', id=id)
+app.register_blueprint(tipo_dispositivos_bp)
 
-@app.route('/Usuario/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_usuario(id):
-    return usuario('actualizar', id=id)
+#------------------- 9) TIPO DE CONSUMIBLES ------------------
+from routers.tipo_consumibles_router import tipo_consumibles_bp
 
-@app.route('/Usuario/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_usuario(id):
-    return usuario('eliminar', id=id)
+app.register_blueprint(tipo_consumibles_bp)
 
-#------------------- MODELOS ------------------
-@app.route('/Modelos/crear', methods=['POST', 'OPTIONS'])
-def crear_modelo():
-    return modelos('crear')
+#------------------- 10) MODELOS ------------------
+from routers.modelos_router import modelos_bp
 
-@app.route('/Modelos/listar', methods=['GET', 'OPTIONS'])
-def listar_modelos():
-    return modelos('listar')
-
-@app.route('/Modelos/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_modelo(id):
-    return modelos('obtener', id=id)
-
-@app.route('/Modelos/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_modelo(id):
-    return modelos('actualizar', id=id)
-
-@app.route('/Modelos/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_modelo(id):
-    return modelos('eliminar', id=id)
-
-
-
-#------------------- TIPO DE SERVICIOS ------------------
-@app.route('/tipo_servicios/crear', methods=['POST', 'OPTIONS'])
-def crear_tipo_servicio():
-    return tipo_servicios('crear')
-
-@app.route('/tipo_servicios/listar', methods=['GET', 'OPTIONS'])
-def listar_tipos_servicio():
-    return tipo_servicios('listar')
-
-@app.route('/tipo_servicios/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_tipo_servicio(id):
-    return tipo_servicios('obtener', id=id)
-
-@app.route('/tipo_servicios/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_tipo_servicio(id):
-    return tipo_servicios('actualizar', id=id)
-
-@app.route('/tipo_servicios/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_tipo_servicio(id):
-    return tipo_servicios('eliminar', id=id)
-
-#------------------- TIPO DE DISPOSITIVOS ------------------
-@app.route('/tipo_dispositivos/crear', methods=['POST', 'OPTIONS'])
-def crear_tipo_dispositivo():
-    return tipo_dispositivos('crear')
-
-@app.route('/tipo_dispositivos/listar', methods=['GET', 'OPTIONS'])
-def listar_tipos_dispositivo():
-    return tipo_dispositivos('listar')
-
-@app.route('/tipo_dispositivos/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_tipo_dispositivo(id):
-    return tipo_dispositivos('obtener', id=id)
-
-@app.route('/tipo_dispositivos/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_tipo_dispositivo(id):
-    return tipo_dispositivos('actualizar', id=id)
-
-@app.route('/tipo_dispositivos/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_tipo_dispositivo(id):
-    return tipo_dispositivos('eliminar', id=id)
-
-#------------------- TIPO DE CONSUMIBLES ------------------
-@app.route('/tipo_consumibles/crear', methods=['POST', 'OPTIONS'])
-def crear_tipo_consumible():
-    return tipo_consumibles('crear')
-
-@app.route('/tipo_consumibles/listar', methods=['GET', 'OPTIONS'])
-def listar_tipos_consumible():
-    return tipo_consumibles('listar')
-
-@app.route('/tipo_consumibles/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_tipo_consumible(id):
-    return tipo_consumibles('obtener', id=id)
-
-@app.route('/tipo_consumibles/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_tipo_consumible(id):
-    return tipo_consumibles('actualizar', id=id)
-
-@app.route('/tipo_consumibles/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_tipo_consumible(id):
-    return tipo_consumibles('eliminar', id=id)
-
+app.register_blueprint(modelos_bp)
 
 
 if __name__ == '__main__':

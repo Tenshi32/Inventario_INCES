@@ -85,8 +85,8 @@ class DispositivosModel:
     # crear dispositivo
     def create_device(self, datos):
         cursor = self.db.cursor(dictionary=True)
-        sql = "INSERT INTO dispositivos(id_dispositivo, posee_codigo, cd_dispositivo, posee_marca, posee_modelo, id_marca, id_modelo, id_tipo_dispositivo, posee_serial, serial, descripcion_general, observaciones_tecnicas, id_status) \
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+        sql = "INSERT INTO dispositivos(posee_codigo, cd_dispositivo, posee_marca, posee_modelo, id_marca, id_modelo, id_tipo_dispositivo, posee_serial, serial, descripcion_general, observaciones_tecnicas, id_status) \
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
       
         try: 
             cursor.execute(sql, tuple(datos))
@@ -104,13 +104,15 @@ class DispositivosModel:
             cursor.close()
     
     # editar dispositivo
-    def update_device(self, datos):
+    def update_device(self, datos, id):
+
         cursor = self.db.cursor(dictionary=True)
+
         sql = "UPDATE dispositivos SET posee_codigo=%s, cd_dispositivo=%s, posee_marca=%s, posee_modelo=%s, id_marca=%s, id_modelo=%s, id_tipo_dispositivo=%s, posee_serial=%s, serial=%s, descripcion_general=%s, observaciones_tecnicas=%s, id_status=%s \
         WHERE id_dispositivo=%s"
 
         try: 
-            cursor.execute(sql, tuple(datos))
+            cursor.execute(sql, tuple(datos) + (id,))
             self.db.commit()
             
             retorno = self.get_device(datos[12])
@@ -122,7 +124,7 @@ class DispositivosModel:
             return None
     
     # cambiar estado dispositivo
-    def toggle_status_device(self, datos):
+    def status_device(self, datos):
         sql = "UPDATE dispositivos SET id_status = %s " \
         "WHERE id_dispositivo = %s"
 
