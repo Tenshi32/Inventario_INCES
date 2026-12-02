@@ -8,11 +8,35 @@ class DispositivosModel:
         self.db = DbConnect().connect()
 
     #buscador todos los dispositivos
-    @staticmethod
-    def get_all_device(offset, limit, search, estado, tipo):
+    def get_all_device(offset, limit, search=None, tipo=None):
         conn = DbConnect().connect()
         cursor = conn.cursor(dictionary=True)
         try:
+
+            condiciones = []
+            parametros = []
+
+            texto_busqueda = (search or "").strip()
+            if texto_busqueda:
+                patron = f"%{texto_busqueda}%"
+                condiciones.append(
+                    "("
+                    "dispositivos.cd_dispositivo LIKE %s OR "
+                    "dispositivos.serial LIKE %s OR "
+                    "marcas.marca LIKE %s OR "
+                    "modelos.modelo LIKE %s OR "
+                    "tipo_status.statu LIKE %s"
+                    ")"
+                )
+                parametros.extend([patron] * 5)
+
+            tipo_filtro = (tipo or "").strip()
+            if tipo_filtro:
+                condiciones.append("tipo_dispositivos.id_tipo_dispositivo = %s")
+                parametros.append(tipo_filtro)
+            
+            where_clause = f"WHERE {' AND '.join(condiciones)} " if condiciones else ""
+
             sql = ("SELECT tipo_status.statu, tipo_status.id_tipo_status, modelos.modelo, marcas.marca, tipo_dispositivos.tipo_dispositivo, "
             "dispositivos.id_dispositivo, dispositivos.cd_dispositivo, dispositivos.serial "
             "FROM dispositivos "
@@ -20,9 +44,10 @@ class DispositivosModel:
             "LEFT JOIN marcas ON dispositivos.id_marca = marcas.id_marcas "
             "LEFT JOIN modelos ON dispositivos.id_modelo = modelos.id_modelos "
             "LEFT JOIN tipo_status ON dispositivos.id_status = tipo_status.id_tipo_status "
+            f"{where_clause}"
             "ORDER BY dispositivos.fecha_carga DESC LIMIT %s OFFSET %s")
 
-            cursor.execute(sql, (limit, offset))
+            cursor.execute(sql, (parametros + [limit, offset]))
             all_device = cursor.fetchall()
 
             sql_count = ("SELECT COUNT(*) AS total FROM dispositivos")
@@ -38,7 +63,6 @@ class DispositivosModel:
                 conn.close()
     
     #buscador dispositivos especifico por id
-    @staticmethod
     def get_device(id):
         conn = DbConnect().connect()
         cursor = conn.cursor(dictionary=True)
