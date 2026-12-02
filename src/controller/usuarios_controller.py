@@ -5,6 +5,19 @@ import re
 
 class UsuariosController:
 
+    def __init__(self):
+        self.modelo = UsuariosModel()
+
+    def listar(self, datos):
+       
+        offset = datos.get('offset', default=0, type=int)
+        limit = datos.get('limit', default=5, type=int)
+        search = datos.get('search', default="")
+        # estado = datos.get('estado')
+        # tipo = datos.get('tipo')
+        
+        return UsuariosModel.get_all_usuarios(offset, limit, search) 
+
     @staticmethod
     def validation_field(datos):
         

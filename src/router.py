@@ -63,9 +63,9 @@ from routers.usuarios_router import usuarios_bp
 app.register_blueprint(usuarios_bp)
 
 #------------------- 12) INTERNO ------------------
-from routers.usuarios_router import usuarios_bp
+# from routers.internos_router import internos_bp
 
-app.register_blueprint(usuarios_bp)
+# app.register_blueprint(internos_bp)
 
 if __name__ == '__main__':
     app.run(debug=True, threaded=True, host='127.0.0.1', port=5000)

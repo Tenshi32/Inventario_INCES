@@ -1,3 +1,4 @@
+from flask import jsonify
 from model.db_connect import DbConnect
 
 class UsuariosModel:
@@ -9,16 +10,25 @@ class UsuariosModel:
         row = self.cursor.fetchone()
         return row
     
-    @staticmethod
-    def get_all_usuarios():
+    def get_all_usuarios(offset, limit, search):
         conn = DbConnect().connect()
         cursor = conn.cursor(dictionary=True)
-    
-        sql = "SELECT * FROM usuarios ORDER BY fecha_creacion DESC"
-        cursor.execute(sql)
+        try:
+            sql = "SELECT * FROM usuarios ORDER BY fecha_creacion DESC"
+            cursor.execute(sql)
 
-        all_usuarios = cursor.fetchall()
-        return all_usuarios
+            all_usuarios = cursor.fetchall()
+
+            sql_count = ("SELECT COUNT(*) AS total FROM dispositivos")
+            
+            cursor.execute(sql_count)
+            total_records = cursor.fetchone()
+
+            return [all_usuarios, total_records['total']]
+        finally:
+            cursor.close()
+            if conn:
+                conn.close()
 
     def create_usuario(self, datos):
         sql = "INSERT INTO usuarios (cedula, nombre, apellido, correo, cargo, telefono, status_usuario) " \

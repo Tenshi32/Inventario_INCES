@@ -1,5 +1,7 @@
-from flask import Blueprint, request
 from controller.usuarios_controller import UsuariosController
+from flask import Blueprint, request, jsonify
+
+ctrl = UsuariosController()
 # Agrupa todas las rutas bajo el prefijo /dependencia
 usuarios_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
@@ -11,7 +13,8 @@ def crear_usuarios():
 
 @usuarios_bp.route('/listar', methods=['GET'])
 def listar_usuarios():
-    return UsuariosController.all()
+    datos = request.args
+    return ctrl.listar(datos)
 
 @usuarios_bp.route('/rastrear/<int:id>', methods=['GET'])
 def rastrear_usuarios(id):

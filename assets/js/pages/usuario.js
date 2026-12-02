@@ -120,3 +120,30 @@ export function renderPageUsuario() {
   // });
 
 }
+// ==========================================
+// 1. EVENTO PARA NUEVO REGISTRO (CREAR)
+// ==========================================
+$('#DivUsuario').on("click", "#openCreate", function (event) {
+  // Resetear el formulario completamente
+  const form = document.getElementById("formUsuario");
+  if (form) form.reset();
+
+  $("#ModalLabel").text("Crear Empleado");
+
+  // Forzar vaciado de inputs clave e hidden
+  $("#created").val("");
+  $("#cedula").val("");
+  $("#status").val("1");
+  $("#nombre").val("");
+  $("#apellido").val("");
+  $("#cargo").val("");
+  $("#telefono").val("");
+
+  // Configurar el botón maestro para creación
+  $("#buttomMaster")
+    .text("Guardar Empleado")
+    .removeClass("btn-warning")
+    .addClass("btn-primary").attr("action", "create");
+
+  $("#UsuarioModal").modal("show");
+});
