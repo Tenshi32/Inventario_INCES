@@ -1,32 +1,35 @@
 from controller.tipo_dispositivos_controller import TipoDispositivosController
-from flask import request, jsonify
+from flask import Blueprint, request
 
-def tipo_dispositivos(accion):
+ctrl = TipoDispositivosController()
 
-    ctrl = TipoDispositivosController()
+tipo_dispositivos_bp = Blueprint('tipo_dispositivos', __name__, url_prefix='/tipo_dispositivos')
 
-    answer = ctrl.all_tipo_dispositivos()
-    return jsonify(answer)
-""" 
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para crear Tipo de Dispositivo: ", datos_recibidos)
-            answer = ctrl.crear_tipo_dispositivo(datos_recibidos)
-            return jsonify(answer)
+@tipo_dispositivos_bp.route('/listar', methods=['GET'])
+def listar_tipo_dispositivos():
+    return ctrl.all()
 
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Tipo de Dispositivo: ", datos_recibidos)
-            answer = ctrl.editar_tipo_dispositivo(datos_recibidos)
-            return jsonify(answer)
+@tipo_dispositivos_bp.route('/buscar/<int:id>', methods=['GET'])
+def buscar_tipo_dispositivo(id):
+    return ctrl.buscar(id)
 
-        if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Tipo de Dispositivo: ", datos_recibidos)
-            answer = ctrl.toggle_tipo_dispositivo(datos_recibidos)
-            return jsonify(answer)
- """
+@tipo_dispositivos_bp.route('/crear', methods=['POST'])
+def crear_tipo_dispositivo():
+    datos = request.get_json(silent=True) or {}
+    return ctrl.crear(datos)
+
+#EndPoint para Cambiar el Estado
+@tipo_dispositivos_bp.route('/estado/<int:id>', methods=['PUT'])
+def estado_tipo_dispositivo(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.estado(datos, id=id)
+
+@tipo_dispositivos_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_tipo_dispositivo(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.editar(datos, id=id)
+
+@tipo_dispositivos_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_tipo_dispositivo(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.eliminar(id=id)

@@ -1,29 +1,34 @@
 from model.marcas_model import MarcasModel
-import random
 
 class MarcasController:
 
     def __init__(self):
         # Instantiate the model here (lazy DB connection inside model)
         self.modelo = MarcasModel()
+    
+    def all(self):
+        return self.modelo.get_all()
 
-
-    def all_marcas(self):
-        return self.modelo.get_all_marcas()
-
-    def rastrear_marca(self, id):
+    def buscar(self, id):
         if not id:
             return None
-        return self.modelo.get_marcas(id)
+        return self.modelo.get(id)
+    
+    def rastrear(self, text):
+        if not text:
+            return None
+        return self.modelo.get_text(text)
 
-    def crear_marca(self, datos):
+    def crear(self, datos):
+
+        datos['estado'] = 1
 
         valores = [
             datos['marca'],
-            1,
+            datos['estado'],
         ]
 
-        retorno = self.modelo.create_marca(valores)
+        retorno = self.modelo.create(valores)
 
         if retorno is not None:
 
@@ -33,33 +38,48 @@ class MarcasController:
 
             return {"status": False, "mensaje": "No se pudo guardar la marca"}
 
-    def editar_marca(self, datos):
+    def estado(self, datos, id):
+            
+            valores = [
+                datos['id_status'],
+                id
+            ]
+
+            retorno = self.modelo.toggle(valores)
+    
+            if retorno is not None:
+    
+                return {"status": True, "mensaje": "se edito la marca de id: " + str(id)}
+            
+            else:
+    
+                return {"status": False, "mensaje": "No se pudo guardar el registro"}
+            
+    def editar(self, datos, id):
+
         valores = [
             datos['marca'],
-            datos['id_marcas']
+            id
         ]
-        retorno = self.modelo.update_marca(valores)
+
+        retorno = self.modelo.update(valores)
 
         if retorno is not None:
 
-            return {"status": True, "mensaje": "se edito la marca de id: " + datos['id_marcas']}
+            return {"status": True, "mensaje": "se edito la marca de id: " + str(id)}
         
         else:
 
             return {"status": False, "mensaje": "No se pudo guardar el registro"}
 
-    def toggle_marca(self, datos):
-        valores = [
-            datos['id_status'],
-            datos['id_marcas']
-        ]
-        retorno = self.modelo.toggle_marca(valores)
+    def eliminar(self, id):
+        
+        retorno = self.modelo.delete(id)
 
         if retorno is not None:
 
-            return {"status": True, "mensaje": "se edito la marca de id: " + datos['id_marcas']}
+            return {"status": True, "mensaje": "se elimino la marca de id: " + str(id)}
         
         else:
 
-            return {"status": False, "mensaje": "No se pudo guardar el registro"}
-        
+            return {"status": False, "mensaje": "No se pudo eliminar el registro"}

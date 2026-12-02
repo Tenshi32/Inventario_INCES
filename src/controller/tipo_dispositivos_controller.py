@@ -7,7 +7,7 @@ class TipoDispositivosController:
         # Instantiate the model here (lazy DB connection inside model)
         self.modelo = TipoDispositivosModel()
 
-    def all_tipo_dispositivos(self):
+    def all(self):
         return self.modelo.get_all_tipo_dispositivos()
 
     def rastrear_tipo_dispositivo(self, id):

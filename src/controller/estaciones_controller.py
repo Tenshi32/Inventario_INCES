@@ -5,21 +5,18 @@ import random
 
 class EstacionesController:
 
-    def __init__(self):
-        # Instantiate the model here (lazy DB connection inside model)
-        self.modelo = EstacionTrabajoModel()
-        self.controllerHardware = HardwareController()
-        self.controllerSoftware = SoftwareController()
+    def all(self):
+        return EstacionTrabajoModel.get_all()
 
-    def all_estaciones(self):
-        return self.modelo.get_all_station_work()
-
-    def rastrear_estacion(self, id):
+    def rastrear(self, id):
         if not id:
             return None
-        return self.modelo.get_station_work(id)
+        return EstacionTrabajoModel.get(id)
 
-    def crear_estacion(self, datos):
+    def crear(self, datos):
+        
+        controllerHardware = HardwareController()
+        controllerSoftware = SoftwareController()
 
         datos['id_estacion'] = str(random.randint(10**5, 10**10 - 1))
 
@@ -29,8 +26,8 @@ class EstacionesController:
             datos['id_hardware'] = datos['id_estacion'] 
             datos['id_softwares'] = datos['id_estacion'] 
 
-        Hardware = self.controllerHardware.crear_hardware(datos)
-        Software = self.controllerSoftware.crear_software(datos)
+        Hardware = controllerHardware.crear(datos)
+        Software = controllerSoftware.crear(datos)
 
         if Hardware is not None and Software is not None:
             
@@ -44,7 +41,7 @@ class EstacionesController:
                 "",
             ]
 
-            retorno = self.modelo.create_station_work(valores)
+            retorno = EstacionTrabajoModel.create(valores)
 
             if retorno is not None:
 
@@ -54,10 +51,13 @@ class EstacionesController:
 
                 return {"status": False, "mensaje": "No se pudo guardar el registro"}
 
-    def Edit_estacion(self, datos):
+    def editar(self, datos, id=None):
 
-        Hardware = self.controllerHardware.Edit_hardware(datos)
-        Software = self.controllerSoftware.Edit_software(datos)
+        controllerHardware = HardwareController()
+        controllerSoftware = SoftwareController()
+
+        Hardware = controllerHardware.Edit_hardware(datos)
+        Software = controllerSoftware.Edit_software(datos)
        
         if Hardware is not None and Software is not None:
             
@@ -67,7 +67,7 @@ class EstacionesController:
                 datos['created'],
             ]
 
-            retorno = self.modelo.update_station_work(valores)
+            retorno = EstacionTrabajoModel.update(valores)
 
             if retorno is not None:
 
@@ -76,4 +76,21 @@ class EstacionesController:
             else:
 
                 return {"status": False, "mensaje": "No se pudo guardar el registro"}
+
+        # eliminar dispositivo
+    
+    def eliminar(self, datos):
+
+        valores = [
+            datos['id_dispositivo']
+        ]
+
+        retorno = EstacionTrabajoModel.delete(valores)
+
+        if retorno is not None:
+
+            return {"status": True, "mensaje": "se eliminó la estacion de id: " + datos['id_dispositivo']}
         
+        else:
+
+            return {"status": False, "mensaje": "No se pudo guardar el registro"}

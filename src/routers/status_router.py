@@ -1,37 +1,40 @@
 from controller.status_controller import StatusController
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request
 
-def status(accion):
+ctrl = StatusController()
 
-    if request.method == 'OPTIONS':
-        return '', 200
+status_bp = Blueprint('status', __name__, url_prefix='/status')
 
-    ctrl = StatusController()
+#EndPoint para listar
+@status_bp.route('/listar', methods=['GET'])
+def listar_status():
+    return ctrl.all()
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            answer = ctrl.all_status()
-            return jsonify(answer)
+#EndPoint para Buscar 
+@status_bp.route('/buscar/<int:id>', methods=['GET'])
+def buscar_status(id):
+    return ctrl.buscar(id)
 
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para crear statu:", datos_recibidos)
-            answer = ctrl.crear_status(datos_recibidos)
-            return jsonify(answer)
+#EndPoint para Crear
+@status_bp.route('/crear', methods=['POST'])
+def crear_status():
+    datos = request.get_json(silent=True) or {}
+    return ctrl.crear(datos)
 
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar statu:", datos_recibidos)
-            answer = ctrl.editar_status(datos_recibidos)
-            return jsonify(answer)
-        
-"""         if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para toggle statu:", datos_recibidos)
-            answer = ctrl.toggle_statu(datos_recibidos)
-            return jsonify(answer) """
+#EndPoint para Cambiar el Estado
+@status_bp.route('/estado/<int:id>', methods=['PUT'])
+def estado_status(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.estado(id, datos)
+
+#EndPoint para Actualizar
+@status_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_status(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.editar(datos, id=id)
+
+#EndPoint para Eliminar
+@status_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_status(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.eliminar(datos, id=id)

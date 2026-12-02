@@ -1,45 +1,27 @@
-from controller.estaciones_controller import EstacionesController
-from flask import Blueprint, request, jsonify
-from model.db_connect import DbConnect
+from flask import Blueprint, request
+from controller.estaciones_controller import EstacionesController 
+# Agrupa todas las rutas bajo el prefijo /estacion
+estaciones_bp = Blueprint('estaciones', __name__, url_prefix='/estacion')
 
-def estacionesTrabajo(accion):
+@estaciones_bp.route('/crear', methods=['POST'])
+def crear_estacion():
+    datos = request.get_json(silent=True) or {}
+    return EstacionesController.crear(datos)
 
-    if request.method == 'OPTIONS':
-        return '', 200
+@estaciones_bp.route('/listar', methods=['GET'])
+def listar_estaciones():
+    return EstacionesController.all()
 
-    ctrl = EstacionesController()
+@estaciones_bp.route('/rastrear/<int:id>', methods=['GET'])
+def rastrear_estacion(id):
+    return EstacionesController.rastrear(id)
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            answer = ctrl.all_estaciones()
-            return jsonify(answer)
-    
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para crear Estacion:", datos_recibidos)
-            answer = ctrl.crear_estacion(datos_recibidos)
-            return jsonify(answer)
+@estaciones_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_estacion(id):
+    datos = request.get_json(silent=True) or {}
+    return EstacionesController.editar(datos, id=id)
 
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Estacion:", datos_recibidos)
-            answer = ctrl.Edit_estacion(datos_recibidos)
-            return jsonify(answer)
-
-        if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para Cambiar el status de Estacion:", datos_recibidos)
-            answer = ctrl.Toggle_estacion(datos_recibidos)
-            return jsonify(answer)
-
-    # DELETE -> Toggle (same behavior)
-    elif request.method == 'DELETE':
-        datos_recibidos = request.form.to_dict()
-        print("Datos que llegaron para toggle lineamiento (DELETE):", datos_recibidos)
-        answer = ctrl.toggle(datos_recibidos)
-        return jsonify(answer)
+@estaciones_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_estacion(id):
+    datos = request.get_json(silent=True) or {}
+    return EstacionesController.eliminar(datos, id=id)

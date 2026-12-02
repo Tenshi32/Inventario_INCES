@@ -13,7 +13,7 @@ let TipoDispositivoBuscados = [];
 
 function datosMarcas() {
 
-  let PeticionAjax = GetAjaxMarca("Buscar")
+  let PeticionAjax = GetAjaxMarca("rastrear")
   initSelect2Buscador("marca_producto", "DispositivoModal", PeticionAjax);
 
 }
@@ -271,7 +271,7 @@ $(document).on("change", "#marca_producto", async function () {
 
     ModelosBuscados =[]
 
-    const datos = await GetModelo("ForDivice?marca=" + marcaId)
+    const datos = await GetModelo("rastrear/" + marcaId)
 
     ModelosBuscados = Object.values(datos);
 
@@ -348,7 +348,7 @@ async function actualizarFilaDataTable(nuevoDispositivo, ModelosBuscados, TipoDi
 
   nuevoDispositivo.serial = nuevoDispositivo.serial_producto;
 
-  let Retorno = await PutDevice(nuevoDispositivo, "Editar")
+  let Retorno = await PutDevice(nuevoDispositivo, "actualizar/"+nuevoDispositivo.id_dispositivo)
 
   let filaEncontrada = null;
   tabla.rows().every(function (rowIdx, tableLoop, rowLoop) {
@@ -445,7 +445,8 @@ $("#tablaDispositivos").on("click", ".DispositivoEditar", async function (event)
   // Manejo correcto del ID Hidden
   $("#id_dispositivo").remove();
 
-  let data = await GetDevice("Search?valorBuscar=" + $(this).data("id_dispositivo"));
+  let data = await GetDevice("buscar/" + $(this).data("id_dispositivo"));
+
   console.log(data)
   $("#formDispositivo").append(`<input type="hidden" id="id_dispositivo" name="id_dispositivo" value="${data.id_dispositivo}">`);
 
@@ -513,7 +514,7 @@ $("#tablaDispositivos").on("click", ".DispositivoEditar", async function (event)
 $("#tablaDispositivos").on("click", ".DispositivoVerDetalle", async function (event) {
   
   event.preventDefault();
-  let data = await GetDevice("Search?valorBuscar=" + $(this).data("id_dispositivo"));
+  let data = await GetDevice("buscar/" + $(this).data("id_dispositivo"));
   
   console.log(data)
   // 1. Extraer datos del elemento cliqueado
@@ -557,10 +558,48 @@ $("#tablaDispositivos").on("click", ".DispositivoVerDetalle", async function (ev
 });
 
 // Cambiar estado Operativo / Inoperativo
-$("#tablaDispositivos").on("click", ".Toggle", function (event) {
+$("#tablaDispositivos").on("click", ".Toggle", async function (event) {
+  event.preventDefault();
+  const tabla = $("#MyTableDispositivo").DataTable();
+
   const id = $(this).data("id");
   const statusActual = $(this).data("status");
+  const nuevoStatus = statusActual == 1 ? 2 : statusActual == 2 ? 1 : 3;
 
-  ActionToggle(statusActual, id);
-  
+  let retorno = await PutDevice(nuevoStatus, "estado/"+id)
+
+  let filaEncontrada = null;
+  tabla.rows().every(function (rowIdx, tableLoop, rowLoop) {
+    let dataRow = this.data();
+    // Comparamos el ID del dispositivo actual con el que estamos editando
+    if (dataRow.id_dispositivo == retorno.retorno.id_dispositivo) {
+      filaEncontrada = this; // Guardamos la instancia correcta de la fila de DataTables
+    }
+  });
+
+  filaEncontrada.data(retorno.retorno).draw(false);
+
+});
+
+// Cambiar estado Operativo / Inoperativo
+$("#tablaDispositivos").on("click", ".Delete", async function (event) {
+  event.preventDefault();
+
+  const tabla = $("#MyTableDispositivo").DataTable();
+
+  const id = $(this).data("id");
+
+  let retorno = await DeleteDevice("eliminar/"+id)
+
+  let filaEncontrada = null;
+  tabla.rows().every(function (rowIdx, tableLoop, rowLoop) {
+    let dataRow = this.data();
+    // Comparamos el ID del dispositivo actual con el que estamos editando
+    if (dataRow.id_dispositivo == retorno.retorno.id_dispositivo) {
+      filaEncontrada = this; // Guardamos la instancia correcta de la fila de DataTables
+    }
+  });
+
+  filaEncontrada.data(retorno.retorno).draw(false);
+
 });

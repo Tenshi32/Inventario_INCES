@@ -8,36 +8,40 @@ class DispositivosModel:
         self.db = DbConnect().connect()
 
     #buscador todos los dispositivos
-    def get_all_device(self, offset, limit, search, estado, tipo):
+    @staticmethod
+    def get_all_device(offset, limit, search, estado, tipo):
+        conn = DbConnect().connect()
+        cursor = conn.cursor(dictionary=True)
+        try:
+            sql = ("SELECT tipo_status.statu, tipo_status.id_tipo_status, modelos.modelo, marcas.marca, tipo_dispositivos.tipo_dispositivo, "
+            "dispositivos.id_dispositivo, dispositivos.cd_dispositivo, dispositivos.serial "
+            "FROM dispositivos "
+            "LEFT JOIN tipo_dispositivos ON dispositivos.id_tipo_dispositivo = tipo_dispositivos.id_tipo_dispositivo "
+            "LEFT JOIN marcas ON dispositivos.id_marca = marcas.id_marcas "
+            "LEFT JOIN modelos ON dispositivos.id_modelo = modelos.id_modelos "
+            "LEFT JOIN tipo_status ON dispositivos.id_status = tipo_status.id_tipo_status "
+            "ORDER BY dispositivos.fecha_carga DESC LIMIT %s OFFSET %s")
 
-        cursor = self.db.cursor(dictionary=True)
-        sql = ("SELECT tipo_status.statu, tipo_status.id_tipo_status, modelos.modelo, marcas.marca, tipo_dispositivos.tipo_dispositivo, "
-        "dispositivos.id_dispositivo, dispositivos.cd_dispositivo, dispositivos.serial "
-        "FROM dispositivos "
-        "LEFT JOIN tipo_dispositivos ON dispositivos.id_tipo_dispositivo = tipo_dispositivos.id_tipo_dispositivo "
-        "LEFT JOIN marcas ON dispositivos.id_marca = marcas.id_marcas "
-        "LEFT JOIN modelos ON dispositivos.id_modelo = modelos.id_modelos "
-        "LEFT JOIN tipo_status ON dispositivos.id_status = tipo_status.id_tipo_status "
-        "ORDER BY dispositivos.fecha_carga DESC LIMIT %s OFFSET %s")
+            cursor.execute(sql, (limit, offset))
+            all_device = cursor.fetchall()
 
-        
-        sql_count = ("SELECT COUNT(*) AS total FROM dispositivos")
+            sql_count = ("SELECT COUNT(*) AS total FROM dispositivos")
 
-        cursor.execute(sql_count)
-        total_records = cursor.fetchone()
-        
+            cursor.execute(sql_count)
+            total_records = cursor.fetchone()
 
-        cursor.execute(sql, (limit, offset))
-        all_device = cursor.fetchall()
-
-
-        cursor.close()
-
-        return [all_device, total_records['total']]
+            return [all_device, total_records['total']]
+    
+        finally:
+            cursor.close()
+            if conn:
+                conn.close()
     
     #buscador dispositivos especifico por id
-    def get_device(self, id):
-        cursor = self.db.cursor(dictionary=True)
+    @staticmethod
+    def get_device(id):
+        conn = DbConnect().connect()
+        cursor = conn.cursor(dictionary=True)
         sql = ("SELECT tipo_status.statu, tipo_status.id_tipo_status, modelos.modelo, modelos.id_modelos, marcas.marca, marcas.id_marcas, "
         "tipo_dispositivos.tipo_dispositivo, tipo_dispositivos.id_tipo_dispositivo, dispositivos.id_dispositivo, "
         "dispositivos.cd_dispositivo, dispositivos.posee_marca, dispositivos.posee_modelo, dispositivos.posee_serial, "
@@ -69,11 +73,11 @@ class DispositivosModel:
     #buscador si existe dispositivo por tipo de categoria y valor (codigo o serial)
     def get_dispositivo_if_exist(self, tipo_categoria, valor):
         cursor = self.db.cursor(dictionary=True)
-        sql = "SELECT cd_dispositivo FROM dispositivos WHERE id_tipo_dispositivo = %s AND (cd_dispositivo = %s OR serial = %s)"
+        sql = "SELECT id_dispositivo FROM dispositivos WHERE id_tipo_dispositivo = %s AND (cd_dispositivo = %s OR serial = %s) LIMIT 1"
         cursor.execute(sql, (tipo_categoria, valor, valor,))
 
         row = cursor.fetchone()
-        print(row)
+        print(f"Resultado de la consulta: {row}")  # Debugging line
 
         cursor.close()
         return row
@@ -81,14 +85,18 @@ class DispositivosModel:
     # crear dispositivo
     def create_device(self, datos):
         cursor = self.db.cursor(dictionary=True)
-        sql = "INSERT INTO dispositivos(id_dispositivo, posee_codigo, cd_dispositivo, posee_marca, posee_modelo, id_marca, id_modelo, id_tipo_dispositivo, posee_serial, serial, descripcion_general, observaciones_tecnicas, id_status) \
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+        sql = "INSERT INTO dispositivos(posee_codigo, cd_dispositivo, posee_marca, posee_modelo, id_marca, id_modelo, id_tipo_dispositivo, posee_serial, serial, descripcion_general, observaciones_tecnicas, id_status) \
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
       
         try: 
             cursor.execute(sql, tuple(datos))
             self.db.commit()
 
-            retorno = self.get_device(datos[0])
+            nuevo_id = cursor.lastrowid
+            if not nuevo_id:
+                return None
+
+            retorno = self.get_device(nuevo_id)
             return retorno
 
         except Exception as e:
@@ -100,13 +108,15 @@ class DispositivosModel:
             cursor.close()
     
     # editar dispositivo
-    def update_device(self, datos):
+    def update_device(self, datos, id):
+
         cursor = self.db.cursor(dictionary=True)
+
         sql = "UPDATE dispositivos SET posee_codigo=%s, cd_dispositivo=%s, posee_marca=%s, posee_modelo=%s, id_marca=%s, id_modelo=%s, id_tipo_dispositivo=%s, posee_serial=%s, serial=%s, descripcion_general=%s, observaciones_tecnicas=%s, id_status=%s \
         WHERE id_dispositivo=%s"
 
         try: 
-            cursor.execute(sql, tuple(datos))
+            cursor.execute(sql, tuple(datos) + (id,))
             self.db.commit()
             
             retorno = self.get_device(datos[12])
@@ -118,29 +128,37 @@ class DispositivosModel:
             return None
     
     # cambiar estado dispositivo
-    def toggle_status_device(self, datos):
+    def status_device(self, datos):
+        cursor = self.db.cursor(dictionary=True)
+
         sql = "UPDATE dispositivos SET id_status = %s " \
         "WHERE id_dispositivo = %s"
 
         try: 
-            self.cursor.execute(sql, tuple(datos))
-            self.conn.commit()
-            return self.cursor.rowcount
+            cursor.execute(sql, tuple(datos))
+            self.db.commit()
+
+            retorno = self.get_device(datos[1])
+            return retorno
 
         except Exception as e:
-            self.conn.rollback()
+            self.db.rollback()
             print(f"Error inesperado: {e}")
             return None
     
     # eliminar dispositivo
     def delete_device(self, id):
-        sql = "DELETE FROM dispositivos WHERE id_dispositivo = %s"
+        cursor = self.db.cursor(dictionary=True)
+
+        sql = "UPDATE dispositivos SET id_status = 3 " \
+        "WHERE id_dispositivo = %s"
+
         try: 
-            self.cursor.execute(sql, (id))
-            self.conn.commit()
-            return self.cursor.rowcount
+            cursor.execute(sql, (id))
+            self.db.commit()
+            return cursor.rowcount
 
         except Exception as e:
-            self.conn.rollback()
+            self.db.rollback()
             print(f"Error inesperado: {e}")
             return None

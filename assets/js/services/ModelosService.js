@@ -5,7 +5,7 @@
 // Importas tu función genérica (si está en otro archivo) o la mantienes arriba
 import { request } from './RequestService.js';
 
-const path = "Modelos"
+const path = "modelos"
 
 export function GetAjaxModelo(endpoint) {
   return {

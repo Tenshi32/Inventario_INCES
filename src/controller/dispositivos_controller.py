@@ -1,35 +1,47 @@
 from model.dispositivos_model import DispositivosModel
 from controller.marcas_controller import MarcasController
 from controller.modelo_controller import ModelosController
-import random
 
 class DispositivosController:
 
     def __init__(self):
         # Instantiate the model here (lazy DB connection inside model)
         self.modelo = DispositivosModel()
-        self.marcas = MarcasController()
-        self.modelos = ModelosController()
-
+    
     #buscador todos los dispositivos
-    def all_dispositivos(self, offset, limit, search, estado, tipo):
-        return self.modelo.get_all_device(offset, limit, search, estado, tipo)
+    def listar(self, datos):
+
+        offset = datos.get('offset', default=0, type=int)
+        limit = datos.get('limit', default=5, type=int)
+        search = datos.get('search', default="")
+        estado = datos.get('estado')
+        tipo = datos.get('tipo')
+        
+        return DispositivosModel.get_all_device(offset, limit, search, estado, tipo)
 
     #buscador dispositivos especifico por id
-    def rastrear_dispositivo(self, id):
+    def buscar(self, id):
         if not id:
             return None
-        return self.modelo.get_device(id)
+        return DispositivosModel.get_device(id)
+    
+    #buscador dispositivos especifico por id y tipo de categoria
+    def rastrear(self, id, EstTrabajo):
+        if not id:
+            return None
+        return self.modelo.rastrear_dispositivo_est_trabajo(id, EstTrabajo)
 
     #buscador si existe dispositivo por tipo de categoria y valor (codigo o serial)
-    def buscar_dispositivo_si_existe(self, tipo_dispositivo, valor):
-        return self.modelo.get_dispositivo_if_exist(tipo_dispositivo, valor)
+    def existe(self, tipo_dispositivo, valor):
+        resultado = self.modelo.get_dispositivo_if_exist(tipo_dispositivo, valor)
+         
+        if resultado is None:
+            return {"existe": False, "status": False}
+        else:
+            return {"existe": True, "status": True}
 
+    #Validacion de Campos para Crear o Editar Dispositivo
     def validation_field(self, datos):
-
-        # 4. Asignaciones automáticas y normalización de valores
-        if 'id_dispositivo' not in datos or not datos['id_dispositivo']:
-            datos['id_dispositivo'] = str(random.randint(10**5, 10**10 - 1))
 
         campos_requeridos = [
         'posee_marca', 'posee_modelo', 'tipo_dispositivo', 
@@ -52,6 +64,7 @@ class DispositivosController:
             return {"status": False, "mensaje": "El campo 'posee_marca' debe ser 'Si' o 'No'."}
         if datos['posee_marca'] == "Si" and (not datos['marca_producto']):
             return {"status": False, "mensaje": "Indicó que posee marca, pero no seleccionó una marca válida."}
+        
         # Validar Modelo
         if datos['posee_modelo'] not in ["Si", "No"]:
             return {"status": False, "mensaje": "El campo 'posee_modelo' debe ser 'Si' o 'No'."}
@@ -71,74 +84,45 @@ class DispositivosController:
         datos['modelo_producto'] = "1" if datos['posee_modelo'] == "No" else datos['modelo_producto']
 
         return {"status": True}  #Validación exitosa
+    
+    #Validacion de Marcas y Modelo 
+    def validation_marca_modelo(self, datos):
+        marcas = MarcasController()
+        modelos = ModelosController()
 
-    # crear dispositivo
-    def crear_dispositivo(self, datos):
-
-        ReponseMarca = self.marcas.crear_marca(datos)
-
+        ReponseMarca = marcas.crear(datos)
         if ReponseMarca is not None: 
             datos["marca_modelo"] = ReponseMarca["IdFila"]
-
-
-        ReponseModelo = self.modelos.crear_modelo(datos)
-        if ReponseModelo is not None: 
-            datos["modelo_producto"] = ReponseModelo["IdFila"]
             datos["marca_producto"] = ReponseMarca["IdFila"]
 
-
-        validaciones = self.validation_field(datos)
-            
-        if not validaciones["status"]:
-            
-            return validaciones
-        
-        else:
-
-            valores = [
-            #Datos del Dispositivo
-            datos['id_dispositivo'],
-            datos['posee_codigo'],
-            datos['cd_dispositivo'],
-
-                datos['posee_marca'],
-                datos['posee_modelo'],
-                datos['marca_producto'],
-                datos['modelo_producto'],
-                datos['id_tipo_dispositivo'],
-                datos['posee_serial'],
-                datos['serial_producto'],
-
-            datos['descripcion_general'],
-            datos['observaciones_tecnicas'],
-
-            datos['status']
-        ]
-
-        retorno = self.modelo.create_device(valores)
-
-        if retorno is not None:
-
-            return {"status": True, "mensaje": "Registro creado el dispositivo de id: " + datos['id_dispositivo'], "retorno": retorno}
-
-        else:
-
-            return {"status": False, "mensaje": "No se pudo guardar el registro"}
-    
-    # editar dispositivo
-    def editar_dispositivo(self, datos):
-
-        ReponseMarca = self.marcas.crear_marca(datos)
-
-        if ReponseMarca is not None: 
-            datos["marca_modelo"] = ReponseMarca["IdFila"]
-
-        datos["marca_producto"] = ReponseMarca["IdFila"]
-        ReponseModelo = self.modelos.crear_modelo(datos)
-
+        ReponseModelo = modelos.crear(datos)
         if ReponseModelo is not None: 
             datos["modelo_producto"] = ReponseModelo["IdFila"]
-            
+    
+    # Lista de Campos para Crear o Editar Dispositivo en Orden
+    def list_field(self, d):
+
+        valores = [
+            #Datos del Dispositivo
+            d['posee_codigo'],
+            d['cd_dispositivo'],
+            d['posee_marca'],
+            d['posee_modelo'],
+            d['marca_producto'],
+            d['modelo_producto'],
+            d['id_tipo_dispositivo'],
+            d['posee_serial'],
+            d['serial_producto'],
+            d['descripcion_general'],
+            d['observaciones_tecnicas'],
+            d['status'],
+        ]
+        
+        return valores
+
+    # crear dispositivo
+    def crear(self, datos):
+
         validaciones = self.validation_field(datos)
         
         if not validaciones["status"]:
@@ -146,69 +130,61 @@ class DispositivosController:
             return validaciones
         
         else:
-            valores = [
-            #Datos del Dispositivo
-            datos['posee_codigo'],
-            datos['cd_dispositivo'],
 
-            datos['posee_marca'],
-            datos['posee_modelo'],
-            datos['marca_producto'],
-            datos['modelo_producto'],
-            datos['id_tipo_dispositivo'],
-            datos['posee_serial'],
-            datos['serial_producto'],
-
-            datos['descripcion_general'],
-            datos['observaciones_tecnicas'],
-
-            datos['status'],
-
-            datos['id_dispositivo'],
-        ]
-
-        retorno = self.modelo.update_device(valores)
-
-        if retorno is not None:
+            self.validation_marca_modelo(datos)
             
-            return {"status": True, "mensaje": "se edito el dispositivo de id: " + datos['id_dispositivo'], "retorno": retorno}
+            valores = self.list_field(datos)
             
+            retorno = self.modelo.create_device(valores)
+            
+            if retorno is not None:
+
+                return {"status": True, "mensaje": "Registro creado el dispositivo de id: " + str(retorno['id_dispositivo']), "retorno": retorno}
+            else:
+                return {"status": False, "mensaje": "No se pudo guardar el registro"}
+    
+    # editar dispositivo
+    def editar(self, datos, id):
+
+        datos['id_dispositivo'] = str(id)
+
+        validaciones = self.validation_field(datos)
+        
+        if not validaciones["status"]:
+            
+            return validaciones
+        
         else:
-            
+            self.validation_marca_modelo(datos)
+            valores = self.list_field(datos)
+            retorno = self.modelo.update_device(valores, id)
+        if retorno is not None:
+            return {"status": True, "mensaje": "se edito el dispositivo de id: " + id, "retorno": retorno}
+        else:
             return {"status": False, "mensaje": "No se pudo guardar el registro"}
     
     # cambiar estado dispositivo
-    def cambiar_estado_dispositivo(self, datos):
+    def estado(self, datos, id):
+
+        print(datos)
+
         valores = [
-            datos['status'],
-            datos['id_dispositivo']
+            datos,
+            id,
         ]
-        retorno = self.modelo.toggle_status_device(valores)
-
+        retorno = self.modelo.status_device(valores)
+        print(retorno)
         if retorno is not None:
+            status_device = 'Inoperativo' if datos == 2 else ('Operativo' if datos == 1 else 'Dañado')
 
-            status_device = 'Inoperativo' if datos['status'] == '2' else ('Operativo' if datos['status'] == '1' else 'Desincorporado')
-
-            return {"status": True, "mensaje": "se cambio el estado a "+ status_device +" del dispositivo de id: " + datos['id_dispositivo']}
-        
+            return {"status": True, "mensaje": "se cambio el estado a "+ status_device +" del dispositivo de id: " + str(id), "retorno": retorno}
         else:
-
             return {"status": False, "mensaje": "No se pudo guardar el registro"}
     
     # eliminar dispositivo
-    def eliminar_dispositivo(self, datos):
-
-        valores = [
-            datos['id_dispositivo']
-        ]
-
-        retorno = self.modelo.delete_device(valores)
-
+    def eliminar(self, id):
+        retorno = self.modelo.delete_device(id)
         if retorno is not None:
-
-            return {"status": True, "mensaje": "se eliminó el dispositivo de id: " + datos['id_dispositivo']}
-        
+            return {"status": True, "mensaje": "se eliminó el dispositivo de id: " + str(id)}
         else:
-
             return {"status": False, "mensaje": "No se pudo guardar el registro"}
-

@@ -11,7 +11,7 @@ class EstadosModel:
         self.cursor = self.conn.cursor(dictionary=True)
 
     #buscador estado especifica por id
-    def get_estado(self, id):
+    def get(self, id):
         sql = "SELECT * FROM estados WHERE id_estado = %s"
         self.cursor.execute(sql, (id))
 
@@ -19,14 +19,14 @@ class EstadosModel:
         return row
 
     #buscador all de estados
-    def get_all_estados(self):
+    def get_all(self):
         sql = "SELECT * FROM estados ORDER BY id_estado DESC"
         self.cursor.execute(sql)
 
         all_estados = self.cursor.fetchall()
         return all_estados
 
-    def create_estado(self, datos):
+    def create(self, datos):
         sql = "INSERT INTO estados (estado) " \
         "VALUES (%s)"
 
@@ -40,7 +40,7 @@ class EstadosModel:
             print(f"Error inesperado: {e}")
             return None
 
-    def update_estado(self, datos):
+    def update(self, datos):
         sql = "UPDATE estados SET estado = %s " \
         "WHERE id_estado = %s"
 

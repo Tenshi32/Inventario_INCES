@@ -1,38 +1,27 @@
 from controller.tipo_consumibles_controller import TipoConsumiblesController
-from flask import Blueprint, request, jsonify
-from model.db_connect import DbConnect
+from flask import Blueprint, request
 
-def tipo_consumibles(accion):
+tipo_consumibles_bp = Blueprint('tipo_consumibles', __name__, url_prefix='/tipo-consumibles')
 
-    if request.method == 'OPTIONS':
-        return '', 200
+@tipo_consumibles_bp.route('/crear', methods=['POST'])
+def crear_tipo_consumible():
+    datos = request.get_json(silent=True) or {}
+    return TipoConsumiblesController.crear(datos)
 
-    ctrl = TipoConsumiblesController()
+@tipo_consumibles_bp.route('/listar', methods=['GET'])
+def listar_tipo_consumibles():
+    return TipoConsumiblesController.all()
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            answer = ctrl.all_tipo_consumibles()
-            return jsonify(answer)
+@tipo_consumibles_bp.route('/rastrear/<int:id>', methods=['GET'])
+def rastrear_tipo_consumible(id):
+    return TipoConsumiblesController.rastrear(id)
 
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para crear Tipo de Consumible:", datos_recibidos)
-            answer = ctrl.crear_tipo_consumible(datos_recibidos)
-            return jsonify(answer)
+@tipo_consumibles_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_tipo_consumible(id):
+    datos = request.get_json(silent=True) or {}
+    return TipoConsumiblesController.editar(datos, id=id)
 
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Tipo de Consumible:", datos_recibidos)
-            answer = ctrl.editar_tipo_consumible(datos_recibidos)
-            return jsonify(answer)
-
-        if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para Cambiar el status de Tipo de Consumible:", datos_recibidos)
-            answer = ctrl.toggle_tipo_consumible(datos_recibidos)
-            return jsonify(answer)
+@tipo_consumibles_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_tipo_consumible(id):
+    datos = request.get_json(silent=True) or {}
+    return TipoConsumiblesController.eliminar(datos, id=id)

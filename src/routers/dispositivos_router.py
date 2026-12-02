@@ -1,66 +1,51 @@
 from controller.dispositivos_controller import DispositivosController
 from flask import Blueprint, request, jsonify
-from model.db_connect import DbConnect
 
-def dispositivos(accion):
+ctrl = DispositivosController()
 
-    if request.method == 'OPTIONS':
-        return '', 200
+dispositivos_bp = Blueprint('dispositivos', __name__, url_prefix='/dispositivos')
 
-    ctrl = DispositivosController()
-    offset = request.args.get('offset', default=0, type=int)
-    limit = request.args.get('limit', default=5, type=int)
-    search = request.args.get('search', default="")
-    estado = request.args.get('estado')
-    tipo = request.args.get('tipo')
+#EndPoint para listar los Dispositivos
+@dispositivos_bp.route('/listar', methods=['GET'])
+def listar_dispositivos():
+    datos = request.args
+    return ctrl.listar(datos)
 
-    answer = ctrl.all_dispositivos(offset, limit, search, estado, tipo)
+#EndPoint para Buscar el Dispositivo
+@dispositivos_bp.route('/buscar/<int:id>', methods=['GET'])
+def buscar_dispositivo(id):
+    return ctrl.buscar(id)
 
-    return jsonify({
-    "recordsTotal": answer[1],
-    "recordsFiltered":  answer[1],
-    "data": answer[0]
-    })
-"""      
-        if accion == 'Search':
-            valorBuscar = request.args.get('valorBuscar')
-            print("Datos que llegaron para buscar dispositivo por código:", valorBuscar)
-            answer = ctrl.rastrear_dispositivo(valorBuscar)
-            return jsonify(answer) 
+#EndPoint para Rastrear el Dispositivo
+@dispositivos_bp.route('/rastrear/<int:id>', methods=['GET'])
+def rastrear_dispositivo(id):
+    tipo_dispositivo = request.args.get('tipo_dispositivo')
+    return ctrl.rastrear(id, tipo_dispositivo)
 
-        if accion == 'ExistenciaDispositivo':
-            valorBuscar = request.args.get('valorBuscar')
-            tipo_dispositivo = request.args.get('tipo_dispositivo')
-            print("Datos que llegaron para buscar dispositivo por código:", valorBuscar, tipo_dispositivo)
-            answer = ctrl.buscar_dispositivo_si_existe(tipo_dispositivo, valorBuscar)
-            return jsonify(answer)
+#EndPoint para Cambiar el Estado del Dispositivo
+@dispositivos_bp.route('/existe/<string:id>/<int:tipo_dispositivo>', methods=['GET'])
+def existe_dispositivo(tipo_dispositivo, id):
+    return ctrl.existe(tipo_dispositivo, id)
 
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.get_json(silent=True)
-            print("Datos que llegaron para crear Dispositivo: ", datos_recibidos)
-            answer = ctrl.crear_dispositivo(datos_recibidos)
-            return jsonify(answer)
+#EndPoint para Crear el Dispositivo
+@dispositivos_bp.route('/crear', methods=['POST'])
+def crear_dispositivo():
+    datos = request.get_json(silent=True) or {}
+    return ctrl.crear(datos)
 
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.get_json(silent=True)
-            print("Datos que llegaron para editar Dispositivo: ", datos_recibidos)
-            answer = ctrl.editar_dispositivo(datos_recibidos)
-            return jsonify(answer)
+#EndPoint para Cambiar el Estado del Dispositivo
+@dispositivos_bp.route('/estado/<int:id>', methods=['PUT'])
+def estado_dispositivo(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.estado(datos, id)
 
-        if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para Cambiar el status de Dispositivo: ", datos_recibidos)
-            answer = ctrl.cambiar_estado_dispositivo(datos_recibidos)
-            return jsonify(answer)
-        
-    # DELETE -> Toggle (same behavior)
-    elif request.method == 'DELETE':
-        datos_recibidos = request.form.to_dict()
-        print("Datos que llegaron para eliminar Dispositivo: ", datos_recibidos)
-        answer = ctrl.eliminar_dispositivo(datos_recibidos)
-        return jsonify(answer)
- """
+#EndPoint para Actualizar el Dispositivo
+@dispositivos_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_dispositivo(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.editar(datos, id=id)
+
+#EndPoint para Eliminar el Dispositivo
+@dispositivos_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_dispositivo(id):
+    return ctrl.eliminar(id=id)

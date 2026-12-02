@@ -1,43 +1,46 @@
-from controller.modelo_controller import ModelosController
-from flask import Blueprint, request, jsonify
+from controller.modelo_controller import ModelosController      
+from flask import Blueprint, jsonify, request
 
-def modelos(accion):
+ctrl = ModelosController()
 
-    if request.method == 'OPTIONS':
-        return '', 200
+modelos_bp = Blueprint('modelos', __name__, url_prefix='/modelos')
 
-    ctrl = ModelosController()
+#EndPoint para listar
+@modelos_bp.route('/listar', methods=['GET'])
+def listar_modelos():
+    return ctrl.all()
 
-    # GET -> Consultar
-    if request.method == 'GET':
-        if accion == 'All':
-            answer = ctrl.all_modelos()
-            return jsonify(answer)
+#EndPoint para rastrear por Marca 
+@modelos_bp.route('/rastrear/<int:id>', methods=['GET'])
+def rastrear_modelo(id):
+    answer = ctrl.rastrear(id)
+    return jsonify(answer)
 
-        if accion == 'ForDivice':
-            query = request.args.get('q', '').strip()
-            marca = request.args.get('marca')
-            answer = ctrl.modelos_for_device(marca)
-            return jsonify(answer)
+#EndPoint para Buscar 
+@modelos_bp.route('/buscar/<int:id>', methods=['GET'])
+def buscar_modelo(id):
+    return ctrl.buscar(id)
 
-    # POST -> Crear
-    elif request.method == 'POST':
-        if accion == 'Crear':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para crear Modelo:", datos_recibidos)
-            answer = ctrl.crear_modelo(datos_recibidos)
-            return jsonify(answer)
+#EndPoint para Crear
+@modelos_bp.route('/crear', methods=['POST'])
+def crear_modelo():
+    datos = request.get_json(silent=True) or {}
+    return ctrl.crear(datos)
 
-    # PUT -> Editar / Toggle
-    elif request.method == 'PUT':
-        if accion == 'Editar':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Modelo:", datos_recibidos)
-            answer = ctrl.editar_modelo(datos_recibidos)
-            return jsonify(answer)
-        
-        if accion == 'Toggle':
-            datos_recibidos = request.form.to_dict()
-            print("Datos que llegaron para editar Modelo:", datos_recibidos)
-            answer = ctrl.toggle_modelo(datos_recibidos)
-            return jsonify(answer)
+#EndPoint para Cambiar el Estado
+@modelos_bp.route('/estado/<int:id>', methods=['PUT'])
+def estado_modelo(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.estado(datos, id=id)
+
+#EndPoint para Actualizar
+@modelos_bp.route('/actualizar/<int:id>', methods=['PUT'])
+def actualizar_modelo(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.editar(datos, id=id)
+
+#EndPoint para Eliminar
+@modelos_bp.route('/eliminar/<int:id>', methods=['DELETE'])
+def eliminar_modelo(id):
+    datos = request.get_json(silent=True) or {}
+    return ctrl.eliminar(id=id)
