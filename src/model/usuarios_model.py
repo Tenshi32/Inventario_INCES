@@ -1,27 +1,23 @@
 from model.db_connect import DbConnect
 
-class UsuarioModel:
+class UsuariosModel:
 
-    def __init__(self):
-        self.conn = DbConnect().connect()
-
-        if self.conn is None:
-            raise ConnectionError("No se pudo establecer la conexión a la base de datos.")
-
-        self.cursor = self.conn.cursor(dictionary=True)
- 
     def get_usuario(self, id):
         sql = "SELECT * FROM usuarios WHERE cedula = %s "
         self.cursor.execute(sql, (id,))
 
         row = self.cursor.fetchone()
         return row
- 
-    def get_all_usuarios(self):
+    
+    @staticmethod
+    def get_all_usuarios():
+        conn = DbConnect().connect()
+        cursor = conn.cursor(dictionary=True)
+    
         sql = "SELECT * FROM usuarios ORDER BY fecha_creacion DESC"
-        self.cursor.execute(sql)
+        cursor.execute(sql)
 
-        all_usuarios = self.cursor.fetchall()
+        all_usuarios = cursor.fetchall()
         return all_usuarios
 
     def create_usuario(self, datos):

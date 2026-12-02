@@ -19,7 +19,7 @@ export function GetAjaxDevice(){
         limit: d.length,                      // Cantidad de filas a traer (LIMIT)
         search: $('#searchTable').val() || '', // Captura el valor del input de búsqueda
         estado: $('#filtroEstado').val() || '', // Captura el estado seleccionado
-        tipo: $('#filtroTipo').val() || ''       // Opcional: término de búsqueda
+        tipo: $('#filtroTipo').val() || '',       // Opcional: término de búsqueda
       };
     },
 

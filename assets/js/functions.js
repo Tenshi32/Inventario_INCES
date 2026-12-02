@@ -364,6 +364,12 @@ async function loadContent(pageName, currentController = null) {
         dispositivoModule.renderPageDispositivos();
       }
     }
+    else if (sanitizedPage === "usuario") {
+      const dispositivoModule = await import('../js/pages/usuario.js');
+      if (typeof dispositivoModule.renderPageUsuario === 'function') {
+        dispositivoModule.renderPageUsuario();
+      }
+    }
 
   } catch (error) {
     if (error.name === 'AbortError') {

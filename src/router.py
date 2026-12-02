@@ -6,7 +6,6 @@ import os
 from routers.tipo_servicios_router import tipo_servicios
 from routers.tipo_dispositivos_router import tipo_dispositivos
 from routers.tipo_consumibles_router import tipo_consumibles
-from routers.usuario_router import usuario
 from routers.interno_router import interno
 from routers.login_router import login
 from routers.marcas_router import marcas
@@ -27,47 +26,12 @@ from routers.dependencias_router import dependencias_bp
 app.register_blueprint(dependencias_bp)
 
 #------------------- USUARIO ------------------
-@app.route('/Usuario/crear', methods=['POST', 'OPTIONS'])
-def crear_usuario():
-    return usuario('crear')
+from routers.usuarios_router import usuarios_bp
 
-@app.route('/Usuario/listar', methods=['GET', 'OPTIONS'])
-def listar_usuarios():
-    return usuario('listar')
-
-@app.route('/Usuario/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_usuario(id):
-    return usuario('obtener', id=id)
-
-@app.route('/Usuario/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_usuario(id):
-    return usuario('actualizar', id=id)
-
-@app.route('/Usuario/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_usuario(id):
-    return usuario('eliminar', id=id)
-
+app.register_blueprint(usuarios_bp)
 
 #------------------- INTERNO ------------------
-@app.route('/Interno/crear', methods=['POST', 'OPTIONS'])
-def crear_interno():
-    return usuario('crear')
 
-@app.route('/Interno/listar', methods=['GET', 'OPTIONS'])
-def listar_interno():
-    return usuario('listar')
-
-@app.route('/Interno/obtener/<int:id>', methods=['GET', 'OPTIONS'])
-def obtener_interno(id):
-    return usuario('obtener', id=id)
-
-@app.route('/Interno/actualizar/<int:id>', methods=['PUT', 'OPTIONS'])
-def actualizar_interno(id):
-    return usuario('actualizar', id=id)
-
-@app.route('/Interno/eliminar/<int:id>', methods=['DELETE', 'OPTIONS'])
-def eliminar_interno(id):
-    return usuario('eliminar', id=id)
 
 #------------------- MODELOS ------------------
 @app.route('/Modelos/crear', methods=['POST', 'OPTIONS'])
