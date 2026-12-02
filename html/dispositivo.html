@@ -88,11 +88,11 @@
         class="card-header bg-transparent border-0 pt-4 px-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
         <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 w-100 w-md-auto">
           <div class="row flex-grow-1">
-            <div class="col-md-4">
+            <div class="col-md-6">
               <label class="form-label fw-semibold small">Filtrar</label>
               <input type="search" id="searchTable" class="form-control ps-5" placeholder="Buscar dispositivo...">
             </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
               <div class="form-group">
                 <label class="form-label fw-semibold small">Tipo de Dispositivo</label>
                 <select id="filtroTipo" name="filtroTipo" class="form-select" required>
@@ -101,15 +101,7 @@
                 </select>
               </div>
             </div>
-            <div class="col-md-4">
-              <div class="form-group">
-                <label class="form-label fw-semibold small">Estado</label>
-                <select id="filtroEstado" name="filtroEstado" class="form-select" required>
-                  <option value="" selected>Seleccione un estado...</option>
-                  <!-- Se llena dinámicamente mediante la API /api/estados -->
-                </select>
-              </div>
-            </div>
+          
           </div>
           <button class="btn btn-primary px-4 text-nowrap" id="openCreate">
             <i class="bi bi-plus-lg"></i> Nuevo Dispositivo

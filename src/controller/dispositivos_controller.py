@@ -14,10 +14,9 @@ class DispositivosController:
         offset = datos.get('offset', default=0, type=int)
         limit = datos.get('limit', default=5, type=int)
         search = datos.get('search', default="")
-        estado = datos.get('estado')
         tipo = datos.get('tipo')
         
-        return DispositivosModel.get_all_device(offset, limit, search, estado, tipo)
+        return DispositivosModel.get_all_device(offset, limit, search, tipo)
 
     #buscador dispositivos especifico por id
     def buscar(self, id):
