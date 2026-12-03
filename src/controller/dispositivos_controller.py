@@ -1,4 +1,5 @@
 from model.dispositivos_model import DispositivosModel
+from report.ListDevice import ReportList
 from controller.marcas_controller import MarcasController
 from controller.modelo_controller import ModelosController
 
@@ -16,13 +17,32 @@ class DispositivosController:
         search = datos.get('search', default="")
         tipo = datos.get('tipo')
         
-        return DispositivosModel.get_all_device(offset, limit, search, tipo)
+        return self.modelo.get_all_device(offset, limit, search, tipo)
+
+    def lista_device_report(self, datos):
+
+        tipo_dispositivo = datos.get('tipo')
+        status = datos.get('status')
+        marca = datos.get('marca')
+        modelo = datos.get('modelo')
+
+        filtros=[f"Tipo: {tipo_dispositivo}", f"Status: {status}", f"Marca: {marca}", f"Modelo: {modelo}"]
+
+        respuesta = self.modelo.get_all_device_report(tipo_dispositivo, status, marca, modelo)
+
+        ReportList(respuesta, filtros)
+
+        return ReportList(respuesta, filtros)
+
+    def listar_metricas(self):
+
+        return self.modelo.get_all_metricas()
 
     #buscador dispositivos especifico por id
     def buscar(self, id):
         if not id:
             return None
-        return DispositivosModel.get_device(id)
+        return self.modelo.get_device(id)
     
     #buscador dispositivos especifico por id y tipo de categoria
     def rastrear(self, id, EstTrabajo):

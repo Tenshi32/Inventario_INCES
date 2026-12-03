@@ -62,3 +62,29 @@ export async function PutDevice(datos, endpoint) {
 export async function DeleteDevice(endpoint) {
   return await request(`${pathDipositivo}/${endpoint}`, "DELETE");
 }
+
+export async function PostReportDevice(endpoint, datos) { 
+  const baseUrl = window.CONFIG?.API_URL || "";
+  const url = `${baseUrl}/${pathDipositivo}/${endpoint}`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(datos),
+  });
+
+  if (!response.ok) {
+    let mensajeError = `Error HTTP ${response.status}`;
+    try {
+      const dataError = await response.json();
+      mensajeError = dataError.error || mensajeError;
+    } catch (_) {
+      // Si el error no viene como JSON, se mantiene el mensaje por defecto
+    }
+    throw new Error(mensajeError);
+  }
+
+  return await response.blob();
+}

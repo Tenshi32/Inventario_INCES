@@ -1,116 +1,3 @@
-//------------------PLUGINS DE DECORACION-----------------------//
-function initializeTooltips(tooltipTriggerList) {
-  tooltipTriggerList.map(function (tooltipTriggerEl) {
-    return new bootstrap.Tooltip(tooltipTriggerEl);
-  });
-}
-
-function initializeSelect2(selectId) {
-  const select = document.getElementById(selectId);
-  if (select) {
-    $(select).select2({
-      width: "100%",
-    });
-  }
-}
-
-function initializeDataTable(IDtable, column, method) {
-  if ($.fn.DataTable.isDataTable(IDtable)) {
-    $(IDtable).DataTable().destroy();
-  }
-
-  const table = $(IDtable).DataTable({
-    pageLength: 5,
-    ordering: false,
-    responsive: true,
-    dom: "tp",
-
-    processing: true,
-    serverSide: true,
-    ajax: method,
-
-    columns: column,
-
-    language: {
-      processing: "Procesando...",
-      search: "Buscar:",
-      lengthMenu: "Mostrar _MENU_ registros",
-      info: "Mostrando _START_ a _END_ de _TOTAL_ switches",
-      infoEmpty: "Mostrando 0 a 0 de 0 switches",
-      infoFiltered: "(filtrado de un total de _MAX_ registros)",
-      loadingRecords: "Cargando...",
-      zeroRecords: "No se encontraron resultados",
-      emptyTable: "Ningún dato disponible en esta tabla",
-      paginate: {
-        first: "Primero",
-        previous: '<i class="bi bi-chevron-left"></i>', // Icono moderno para anterior
-        next: '<i class="bi bi-chevron-right"></i>', // Icono moderno para siguiente
-        last: "Último",
-      },
-    },
-  });
-
-  // Conectar tu input de búsqueda personalizado con el filtro de la tabla
-  // Cada vez que cambie el input de búsqueda, recargamos la tabla vía AJAX
-  $("#searchTable")
-    .off("input")
-    .on("input", function () {
-      table.ajax.reload();
-    });
-
-  // Cada vez que cambie el select de estado, recargamos la tabla
-  $("#filtroEstado")
-    .off("change")
-    .on("change", function () {
-      table.ajax.reload();
-    });
-
-  // Cada vez que cambie el select de tipo, recargamos la tabla
-  $("#filtroTipo")
-    .off("change")
-    .on("change", function () {
-      table.ajax.reload();
-    });
-
-  return table;
-}
-
-//--------------MENSAJE DE REPUESTA DEL SERVIDOR---------------//
-
-//Metodo de repuesta del servidor con Toast
-function initializeToast(message, estado) {
-  const ToastIcon =
-    estado == "danger" ? "exclamation-triangle-fill" : "check-circle";
-
-  const Toast = $("#MyToast");
-  const ToartConted = `
-        <div class="toast align-items-center bg-${estado} text-white border-0" role="alert" aria-live="assertive"
-          aria-atomic="true">
-          <div class="d-flex">
-            <div class="toast-body d-flex align-items-center">
-              <i class="bi bi-${ToastIcon} me-2 fs-5"></i>
-              <span>${message} </span>
-            </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
-              aria-label="Close"></button>
-          </div>
-        </div>`;
-
-  const $nuevoToast = $(ToartConted).appendTo(Toast);
-
-  let bootstrapToast = new bootstrap.Toast($nuevoToast[0], {
-    delay: 4000, // Tiempo en milisegundos (4 segundos)
-    autohide: true, // Asegura que se oculte automáticamente
-  });
-
-  bootstrapToast.show();
-
-  $nuevoToast.on("hidden.bs.toast", function () {
-    $(this).remove();
-  });
-}
-
-//-------------FUNCIONES PARA ACCIONES DE CRUD-----------------//
 
 // Accion para crear o editar cualquier Formulario
 
@@ -297,7 +184,23 @@ function methodSend(Obj, callback = null) {
   return true;
 }
 
+/* const VISTAS = {
+  dispositivo: {
+    html: "dispositivo.html",
+    modulo: () => import("../js/pages/dispositivo.js"),
+    init: (mod) => mod.renderPageDispositivos?.(),
+  },
+  usuario: {
+    html: "usuario.html",
+    modulo: () => import("../js/pages/usuario.js"),
+    init: (mod) => mod.renderPageUsuario?.(),
+  },
+}; */
+
+//let controladorActual = null;
+
 // Función para cargar el contenido
+
 async function loadContent(pageName, currentController = null) {
   const contentArea = $("#content-area");
   const loader = $("#loader-overlay");
@@ -321,7 +224,7 @@ async function loadContent(pageName, currentController = null) {
     if (!response.ok) {
       throw new Error(`Error HTTP: ${response.status}`);
     }
-
+    
     const html = await response.text();
     contentArea.hide().html(html).fadeIn(300);
 
@@ -337,6 +240,7 @@ async function loadContent(pageName, currentController = null) {
         dispositivoModule.renderPageUsuario();
       }
     }
+    
   } catch (error) {
     if (error.name === "AbortError") {
       console.log("Navegación interrumpida por el usuario.");
@@ -404,44 +308,4 @@ function togglepassword() {
     confirm_password.type = "password";
     password.type = "password";
   }
-}
-
-function selectModelos(nameTable) {
-  // 1. URL de tu servidor Flask
-  const url = "http://127.0.0.1:5000/" + nameTable + "/All";
-
-  fetch(url, {
-    method: "GET",
-  })
-    .then((response) => {
-      if (!response.ok) throw new Error("Error en la red");
-      return response.json();
-    })
-    .then((data) => {
-      let respuesta = data;
-      return respuesta;
-    })
-    .catch((error) => {
-      console.error("Hubo un problema con la consulta:", error);
-    });
-}
-
-function selectDependiente(nameTable, idForeignKey1) {
-  // 1. URL de tu servidor Flask
-  const url =
-    "http://127.0.0.1:5000/" + nameTable + "/ForDivice?marca=" + idForeignKey1;
-
-  fetch(url, {
-    method: "GET",
-  })
-    .then((response) => {
-      if (!response.ok) throw new Error("Error en la red");
-      return response.json();
-    })
-    .then((data) => {
-      return data;
-    })
-    .catch((error) => {
-      console.error("Hubo un problema con la consulta:", error);
-    });
 }
