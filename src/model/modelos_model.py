@@ -28,8 +28,8 @@ class ModelosModel:
     def get_modelos_for_marca(self, id):
         cursor = self.db.cursor(dictionary=True)
 
-        sql = "SELECT id_modelos, modelo FROM modelos WHERE id_marca = %s OR id_marca = %s"
-        cursor.execute(sql, (id, 1))
+        sql = "SELECT id_modelos, modelo FROM modelos WHERE id_marca = %s"
+        cursor.execute(sql, (id, ))
 
         model_list = cursor.fetchall()
         cursor.close()
@@ -37,7 +37,7 @@ class ModelosModel:
 
     def create(self, datos):
  
-        respuestaValidacion = self.existe(datos[1])
+        respuestaValidacion = self.existe(datos[1], datos[0])
 
         if respuestaValidacion is not None and respuestaValidacion != "":
             return respuestaValidacion["id_modelos"]
@@ -100,10 +100,10 @@ class ModelosModel:
             print(f"Error inesperado: {e}")
             return None
 
-    def existe(self, dato1):
+    def existe(self, dato1, dato2=None):
         cursor = self.db.cursor(dictionary=True)
-        sqlValidar = "SELECT id_modelos FROM modelos WHERE UPPER(modelo) = UPPER(%s)"
-        cursor.execute(sqlValidar,(dato1, ))
+        sqlValidar = "SELECT id_modelos FROM modelos WHERE UPPER(modelo) = UPPER(%s) AND id_marca = %s"
+        cursor.execute(sqlValidar,(dato1, dato2))
         respuesta = cursor.fetchone()
         cursor.close()
         return respuesta

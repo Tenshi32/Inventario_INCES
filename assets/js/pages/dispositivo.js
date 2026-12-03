@@ -20,6 +20,10 @@ import { GetTipoDispositivo } from "../services/TipoDispositivoService.js";
 let ModelosBuscados = [];
 let TipoDispositivoBuscados = [];
 let selectModelo = null;
+let total;
+let operativos;
+let inoperativos;
+let ultimoCodigo;
 
 function datosMarcas() {
   let PeticionAjax = GetAjaxMarca("rastrear");
@@ -138,17 +142,33 @@ function datosDispositivo() {
 async function datosMetricas() {
   const lista = await GetDevice("metricas");
 
-  console.log(lista);
-
-  let total = lista.total;
-  let operativos = lista.operativos;
-  let inoperativos = lista.inoperativos;
-  let ultimoCodigo = lista.ultimo_codigo;
+  total = lista.total;
+  operativos = lista.operativos;
+  inoperativos = lista.inoperativos;
+  ultimoCodigo = lista.ultimo_codigo;
 
   document.getElementById("totalDevice").textContent = total;
   document.getElementById("operativoCount").textContent = operativos;
   document.getElementById("inoperativoCount").textContent = inoperativos;
   document.getElementById("lastId").textContent = ultimoCodigo;
+}
+
+function obtenerValorSelect2OTexto(selector, valorFallback = "") {
+  const $el = $(selector);
+
+  if (
+    $el.length &&
+    $el.hasClass("select2-hidden-accessible") &&
+    Boolean($el.data("select2"))
+  ) {
+    const data = $el.select2("data");
+    if (Array.isArray(data) && data.length > 0 && data[0].text) {
+      return String(data[0].text).trim();
+    }
+  }
+
+  const valDom = $el.length ? String($el.val() ?? "").trim() : "";
+  return valDom || String(valorFallback ?? "").trim();
 }
 
 // Función que inicializa todo lo del módulo de dispositivos
@@ -249,9 +269,9 @@ export function renderPageDispositivos() {
       $("#marca_producto").remove(); //
 
       $("#divMarca").append(`
-    <select id="marca_producto" name="marca_producto" class="form-select">
-      <option value="">Selecciona una marca</option>
-    </select>`);
+      <select id="marca_producto" name="marca_producto" class="form-select">
+        <option value="">Selecciona una marca</option>
+      </select>`);
 
       initSelect2("marca_producto", "DispositivoModal");
       datosMarcas();
@@ -357,21 +377,25 @@ export function renderPageDispositivos() {
         datoTipo_dispositivo.id_tipo_dispositivo;
 
       // 2. Manejo de la Marca
-      if (!nuevoDispositivo.marca_producto) {
+      if (!nuevoDispositivo.marca_producto && !$("#marca_producto").val()) {
         nuevoDispositivo.marca = "S/Marca";
       } else {
-        nuevoDispositivo.marca = $("#marca_producto").select2("data")
-          ? $("#marca_producto").select2("data")[0].text
-          : nuevoDispositivo.marca_producto;
+        nuevoDispositivo.marca =
+          obtenerValorSelect2OTexto(
+            "#marca_producto",
+            nuevoDispositivo.marca_producto,
+          ) || "S/Marca";
       }
 
-      // 3. Manejo del Modelo
-      if (!nuevoDispositivo.modelo_producto) {
+      // 3. Manejo del Modelo (Select2 si está activo, o input de texto si no lo está)
+      if (!nuevoDispositivo.modelo_producto && !$("#modelo_producto").val()) {
         nuevoDispositivo.modelo = "S/Modelo";
       } else {
-        nuevoDispositivo.modelo = $("#modelo_producto").select2("data")
-          ? $("#modelo_producto").select2("data")[0].text
-          : nuevoDispositivo.modelo_producto;
+        nuevoDispositivo.modelo =
+          obtenerValorSelect2OTexto(
+            "#modelo_producto",
+            nuevoDispositivo.modelo_producto,
+          ) || "S/Modelo";
       }
 
       nuevoDispositivo.serial = nuevoDispositivo.serial_producto;
@@ -408,21 +432,25 @@ export function renderPageDispositivos() {
         datoTipo_dispositivo.id_tipo_dispositivo;
 
       // 2. Manejo de la Marca
-      if (!nuevoDispositivo.marca_producto) {
+      if (!nuevoDispositivo.marca_producto && !$("#marca_producto").val()) {
         nuevoDispositivo.marca = "S/Marca";
       } else {
-        nuevoDispositivo.marca = $("#marca_producto").select2("data")
-          ? $("#marca_producto").select2("data")[0].text
-          : nuevoDispositivo.marca_producto;
+        nuevoDispositivo.marca =
+          obtenerValorSelect2OTexto(
+            "#marca_producto",
+            nuevoDispositivo.marca_producto,
+          ) || "S/Marca";
       }
 
-      // 3. Manejo del Modelo
-      if (!nuevoDispositivo.modelo_producto) {
+      // 3. Manejo del Modelo (Select2 si está activo, o input de texto si no lo está)
+      if (!nuevoDispositivo.modelo_producto && !$("#modelo_producto").val()) {
         nuevoDispositivo.modelo = "S/Modelo";
       } else {
-        nuevoDispositivo.modelo = $("#modelo_producto").select2("data")
-          ? $("#modelo_producto").select2("data")[0].text
-          : nuevoDispositivo.modelo_producto;
+        nuevoDispositivo.modelo =
+          obtenerValorSelect2OTexto(
+            "#modelo_producto",
+            nuevoDispositivo.modelo_producto,
+          ) || "S/Modelo";
       }
 
       nuevoDispositivo.serial = nuevoDispositivo.serial_producto;
@@ -450,6 +478,9 @@ export function renderPageDispositivos() {
       $("#posee_modelo").val("No").trigger("change");
       $("#posee_serial").val("No").trigger("change");
 
+      
+      $("#EventMarcaMinus").trigger("click");
+      $("#EventModeloMinus").trigger("click");
       $("#marca_producto").val("").trigger("change");
       $("#modelo_producto").val("").trigger("change");
 
@@ -473,7 +504,9 @@ export function renderPageDispositivos() {
 
       let tipo_dispositivo = $("#filtroTipo").val();
 
-      const blob = await PostReportDevice("listaDeviceReport", { tipo: tipo_dispositivo });
+      const blob = await PostReportDevice("listaDeviceReport", {
+        tipo: tipo_dispositivo,
+      });
 
       const urlBlob = URL.createObjectURL(blob);
       const enlace = document.createElement("a");
@@ -524,6 +557,8 @@ export function renderPageDispositivos() {
 
         $("#posee_marca").val(poseeMarca).trigger("change");
         if (poseeMarca === "Si") {
+          
+          $("#EventMarcaMinus").trigger("click")
           let $selectMarca = $("#marca_producto");
           // Modelo
           const id_modelo = data.id_modelos;
@@ -532,6 +567,7 @@ export function renderPageDispositivos() {
           $("#posee_modelo").val(poseeModelo).trigger("change");
 
           if (poseeModelo === "Si") {
+            $("#EventModeloMinus").trigger("click")
             selectModelo = id_modelo;
           }
 
