@@ -11,6 +11,10 @@ def listar_dispositivos():
     datos = request.args
     return ctrl.listar(datos)
 
+@dispositivos_bp.route('/metricas', methods=['GET'])
+def listar_metricas():
+    return ctrl.listar_metricas()
+
 #EndPoint para Buscar el Dispositivo
 @dispositivos_bp.route('/buscar/<int:id>', methods=['GET'])
 def buscar_dispositivo(id):
@@ -26,6 +30,11 @@ def rastrear_dispositivo(id):
 @dispositivos_bp.route('/existe/<string:id>/<int:tipo_dispositivo>', methods=['GET'])
 def existe_dispositivo(tipo_dispositivo, id):
     return ctrl.existe(tipo_dispositivo, id)
+
+@dispositivos_bp.route('/listaDeviceReport', methods=['POST'])
+def lista_device_report():
+    datos = request.get_json()
+    return ctrl.lista_device_report(datos)
 
 #EndPoint para Crear el Dispositivo
 @dispositivos_bp.route('/crear', methods=['POST'])

@@ -7,8 +7,56 @@ class DispositivosModel:
     def __init__(self):
         self.db = DbConnect().connect()
 
+    def get_all_device_report(self, tipo_dispositivo=None, status=None, marca=None, modelo=None):
+        conn = DbConnect().connect()
+        cursor = conn.cursor(dictionary=True)
+        try:
+
+            condiciones = []
+            parametros = []
+
+            if tipo_dispositivo and str(tipo_dispositivo).strip() != "0":
+                condiciones.append("dispositivos.id_tipo_dispositivo = %s")
+                parametros.append(str(tipo_dispositivo).strip())
+    
+            if status and str(status).strip() != "0":
+                condiciones.append("tipo_status.id_tipo_status = %s")
+                parametros.append(str(status).strip())
+    
+            if marca and str(marca).strip() != "0":
+                condiciones.append("marcas.id_marcas = %s")
+                parametros.append(str(marca).strip())
+    
+            if modelo and str(modelo).strip() != "0":
+                condiciones.append("modelos.id_modelos = %s")
+                parametros.append(str(modelo).strip())
+
+            where_clause = f"WHERE {' AND '.join(condiciones)} " if condiciones else ""
+
+            sql = ("SELECT tipo_status.statu, tipo_status.id_tipo_status, modelos.modelo, marcas.marca, tipo_dispositivos.tipo_dispositivo, "
+            "dispositivos.id_dispositivo, dispositivos.cd_dispositivo, dispositivos.serial "
+            "FROM dispositivos "
+            "LEFT JOIN tipo_dispositivos ON dispositivos.id_tipo_dispositivo = tipo_dispositivos.id_tipo_dispositivo "
+            "LEFT JOIN marcas ON dispositivos.id_marca = marcas.id_marcas "
+            "LEFT JOIN modelos ON dispositivos.id_modelo = modelos.id_modelos "
+            "LEFT JOIN tipo_status ON dispositivos.id_status = tipo_status.id_tipo_status "
+            f"{where_clause}"
+            "ORDER BY dispositivos.fecha_carga DESC ")
+
+
+            cursor.execute(sql, tuple(parametros, ))
+            print(sql)
+            return cursor.fetchall()
+    
+        finally:
+            cursor.close()
+            if conn:
+                conn.close()
+    
+        #buscador todos los dispositivos
+     
     #buscador todos los dispositivos
-    def get_all_device(offset, limit, search=None, tipo=None):
+    def get_all_device(self,offset, limit, search=None, tipo=None):
         conn = DbConnect().connect()
         cursor = conn.cursor(dictionary=True)
         try:
@@ -62,8 +110,35 @@ class DispositivosModel:
             if conn:
                 conn.close()
     
+        #buscador todos los dispositivos
+    
+    def get_all_metricas(self):
+
+        conn = DbConnect().connect()
+        cursor = conn.cursor(dictionary=True)
+
+        try:
+
+            sql_count = ("SELECT "
+            "COUNT(*) AS total, "
+            "COALESCE(SUM(CASE WHEN id_status = 1 THEN 1 ELSE 0 END), 0) AS operativos, "
+            "COALESCE(SUM(CASE WHEN id_status = 2 THEN 1 ELSE 0 END), 0) AS inoperativos, "
+            "cd_dispositivo AS ultimo_codigo "
+            "FROM dispositivos "
+            "ORDER BY id_dispositivo DESC LIMIT 1")
+
+            cursor.execute(sql_count)
+            total_records = cursor.fetchone()
+
+            return total_records
+    
+        finally:
+            cursor.close()
+            if conn:
+                conn.close()
+    
     #buscador dispositivos especifico por id
-    def get_device(id):
+    def get_device(self, id):
         conn = DbConnect().connect()
         cursor = conn.cursor(dictionary=True)
         sql = ("SELECT tipo_status.statu, tipo_status.id_tipo_status, modelos.modelo, modelos.id_modelos, marcas.marca, marcas.id_marcas, "

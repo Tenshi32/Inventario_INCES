@@ -70,9 +70,6 @@ function datosUsuario() {
 export function renderPageUsuario() {
   if (!$("#pageUsuario").length) return; // Si no estamos en la vista, no hace nada
 
-  var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-  initTooltips(tooltipTriggerList);
-
   // initSelect2("modelo_producto", "DispositivoModal");
   datosUsuario();
 
@@ -120,10 +117,12 @@ export function renderPageUsuario() {
   // });
 
 }
+
 // ==========================================
 // 1. EVENTO PARA NUEVO REGISTRO (CREAR)
 // ==========================================
 $('#DivUsuario').on("click", "#openCreate", function (event) {
+  event.preventDefault()
   // Resetear el formulario completamente
   const form = document.getElementById("formUsuario");
   if (form) form.reset();

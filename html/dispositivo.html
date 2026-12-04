@@ -101,10 +101,13 @@
                 </select>
               </div>
             </div>
-          
+
           </div>
           <button class="btn btn-primary px-4 text-nowrap" id="openCreate">
             <i class="bi bi-plus-lg"></i> Nuevo Dispositivo
+          </button>
+          <button class="btn btn-danger px-4 text-nowrap" id="reportCreate">
+            <i class="bi bi-file-pdf"></i> Reporte PDF
           </button>
         </div>
       </div>
@@ -230,10 +233,10 @@
                   <label class="form-label fw-semibold small">Estado del Activo <span
                       class="text-danger">*</span></label>
                   <select id="status" name="status" class="form-select" required>
-                    <option value="1" >Operativo</option>
-                    <option value="2" >Inoperativo</option>
-                    <option value="4" >En Camino</option>
-                    <option value="3" >Dañado</option>
+                    <option value="1">Operativo</option>
+                    <option value="2">Inoperativo</option>
+                    <option value="4">En Camino</option>
+                    <option value="3">Dañado</option>
                   </select>
                 </div>
               </div>
@@ -241,13 +244,13 @@
               <!-- Campos dinámicos condicionales -->
               <div class="col-md-4" id="input_marca" style="display: none;">
                 <div class="form-group">
-                  
+
                   <i id="EventMarcaPlus" style="cursor: pointer;" class="bi bi-plus-circle text-success"></i>
-                  
+
                   <label class="form-label fw-semibold small">Marca <span class="text-danger">*</span></label>
                   <div id="divMarca">
                     <select id="marca_producto" name="marca_producto" class="form-select">
-                      <option value="" >Escriba la Marca...</option>
+                      <option value="">Escriba la Marca...</option>
                     </select>
                   </div>
                 </div>
@@ -317,6 +320,96 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- MODAL: REGISTRAR / EDITAR DISPOSITIVO     -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="DispositivoReporteModal" tabindex="-1" aria-labelledby="DispositivoReporteModalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header border-bottom px-4">
+            <h5 class="modal-title fw-bold" id="ModalLabel">Reporte de Lista de Dispositivos</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="text-danger small fw-bold mb-3">Campos Obligatorios (*)</p>
+
+            <form id="formReporteDispositivo" class="row g-3">
+
+              <!-- 1. Clasificación -->
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span
+                  class="badge bg-primary-subtle text-primary rounded-circle p-1 d-inline-flex align-items-center justify-content-center"
+                  style="width: 24px; height: 24px;">1</span>
+                <p class="fw-bold mb-0">Clasificación Básica</p>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="form-label fw-semibold small">Tipo de Dispositivo <span
+                      class="text-danger">*</span></label>
+                  <select id="tipo_dispositivo_reporte" name="tipo_dispositivo_reporte" class="form-select" required>
+                    <option value="">Seleccione un tipo...</option>
+                    <!-- Se llena dinámicamente mediante la API /api/tipos -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center gap-2 mb-1 mt-4">
+                <span
+                  class="badge bg-primary-subtle text-primary rounded-circle p-1 d-inline-flex align-items-center justify-content-center"
+                  style="width: 24px; height: 24px;">2</span>
+                <p class="fw-bold mb-0">Detalles de Fabricante</p>
+              </div>
+
+
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label class="form-label fw-semibold small">Estado del Activo <span
+                      class="text-danger">*</span></label>
+                  <select id="status_reporte" name="status_reporte" class="form-select" required>
+                    <option value="1">Operativo</option>
+                    <option value="2">Inoperativo</option>
+                    <option value="4">En Camino</option>
+                    <option value="3">Dañado</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Campos dinámicos condicionales -->
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label class="form-label fw-semibold small">Marca <span class="text-danger">*</span></label>
+
+                  <select id="marca_producto_reporte" name="marca_producto_reporte" class="form-select">
+                    <option value="">Escriba la Marca...</option>
+                  </select>
+
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label class="form-label fw-semibold small">Modelo <span class="text-danger">*</span></label>
+
+                  <select id="modelo_producto_reporte" name="modelo_producto_reporte" class="form-select">
+                    <option value="">Seleccione un Modelo</option>
+                  </select>
+
+                </div>
+              </div>
+
+              <!-- Botones de Acción -->
+              <div class="col-12 d-flex justify-content-end gap-2 pt-3 border-top mt-4">
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary px-4" id="buttomMasterReport">Generar Listado</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- MODAL: VER DETALLES DE DISPOSITIVO        -->
     <!-- ========================================== -->
     <div class="modal fade" id="DispositivoDetallesModal" tabindex="-1" aria-labelledby="DispositivoDetallesModalLabel"
@@ -378,5 +471,3 @@
 
   </div>
 </main>
-
-<script type="module" src="../assets/js/pages/dispositivo.js"></script>
