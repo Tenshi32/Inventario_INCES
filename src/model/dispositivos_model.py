@@ -7,7 +7,7 @@ class DispositivosModel:
     def __init__(self):
         self.db = DbConnect().connect()
 
-    def get_all_device_report(self, tipo_dispositivo, status=None, marca=None, modelo=None):
+    def get_all_device_report(self, tipo_dispositivo=None, status=None, marca=None, modelo=None):
         conn = DbConnect().connect()
         cursor = conn.cursor(dictionary=True)
         try:
@@ -15,25 +15,25 @@ class DispositivosModel:
             condiciones = []
             parametros = []
 
-            if tipo_dispositivo:
-                condiciones.append("tipo_dispositivos.id_tipo_dispositivo = %s")
-                parametros.append(tipo_dispositivo)
+            if tipo_dispositivo and str(tipo_dispositivo).strip() != "0":
+                condiciones.append("dispositivos.id_tipo_dispositivo = %s")
+                parametros.append(str(tipo_dispositivo).strip())
+    
+            if status and str(status).strip() != "0":
+                condiciones.append("tipo_status.id_tipo_status = %s")
+                parametros.append(str(status).strip())
+    
+            if marca and str(marca).strip() != "0":
+                condiciones.append("marcas.id_marcas = %s")
+                parametros.append(str(marca).strip())
+    
+            if modelo and str(modelo).strip() != "0":
+                condiciones.append("modelos.id_modelos = %s")
+                parametros.append(str(modelo).strip())
 
-            if status:
-                condiciones.append("tipo_status.statu LIKE %s ")
-                parametros.append(f"%{status}%")
-
-            if marca:
-                condiciones.append("marcas.marca LIKE %s ")
-                parametros.append(f"%{marca}%")
-
-            if modelo:
-                condiciones.append("modelos.modelo LIKE %s ")
-                parametros.append(f"%{modelo}%")
-            
             where_clause = f"WHERE {' AND '.join(condiciones)} " if condiciones else ""
 
-            sql = ("SELECT COUNT(*) AS total, tipo_status.statu, tipo_status.id_tipo_status, modelos.modelo, marcas.marca, tipo_dispositivos.tipo_dispositivo, "
+            sql = ("SELECT tipo_status.statu, tipo_status.id_tipo_status, modelos.modelo, marcas.marca, tipo_dispositivos.tipo_dispositivo, "
             "dispositivos.id_dispositivo, dispositivos.cd_dispositivo, dispositivos.serial "
             "FROM dispositivos "
             "LEFT JOIN tipo_dispositivos ON dispositivos.id_tipo_dispositivo = tipo_dispositivos.id_tipo_dispositivo "
@@ -41,9 +41,11 @@ class DispositivosModel:
             "LEFT JOIN modelos ON dispositivos.id_modelo = modelos.id_modelos "
             "LEFT JOIN tipo_status ON dispositivos.id_status = tipo_status.id_tipo_status "
             f"{where_clause}"
-            "ORDER BY dispositivos.fecha_carga DESC")
+            "ORDER BY dispositivos.fecha_carga DESC ")
 
-            cursor.execute(sql, tuple(parametros))
+
+            cursor.execute(sql, tuple(parametros, ))
+            print(sql)
             return cursor.fetchall()
     
         finally:

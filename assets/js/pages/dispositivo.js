@@ -28,10 +28,12 @@ let ultimoCodigo;
 function datosMarcas() {
   let PeticionAjax = GetAjaxMarca("rastrear");
   initSelect2Buscador("marca_producto", "DispositivoModal", PeticionAjax);
+  initSelect2Buscador("marca_producto_reporte", "DispositivoReporteModal", PeticionAjax);
 }
 
 async function datosTipoDispositivos() {
   let contenidofiltro;
+  let contenidoReporte;
   let contenido;
   let data;
 
@@ -55,8 +57,14 @@ async function datosTipoDispositivos() {
         contenido += `
           <option value="" selected>${item.tipo_dispositivo}</option>
         `;
+        contenidoReporte += `
+          <option value="0" selected>${item.tipo_dispositivo}</option>
+        `;
       } else {
         contenido += `
+          <option value="${item.id_tipo_dispositivo}">${item.tipo_dispositivo}</option>
+        `;
+        contenidoReporte += `
           <option value="${item.id_tipo_dispositivo}">${item.tipo_dispositivo}</option>
         `;
       }
@@ -65,6 +73,7 @@ async function datosTipoDispositivos() {
 
   document.getElementById("filtroTipo").innerHTML = contenidofiltro;
   document.getElementById("tipo_dispositivo").innerHTML = contenido;
+  document.getElementById("tipo_dispositivo_reporte").innerHTML = contenidoReporte;
 }
 
 // Funciones que trae del servidor los datos
@@ -177,6 +186,7 @@ export function renderPageDispositivos() {
     selectModelo = null;
 
     initSelect2("modelo_producto", "DispositivoModal");
+    initSelect2("modelo_producto_reporte", "DispositivoReporteModal");
     datosMetricas();
     datosDispositivo();
 
@@ -333,6 +343,42 @@ export function renderPageDispositivos() {
       }
     });
 
+    $("#formReporteDispositivo").on("change", "#marca_producto_reporte", async function () {
+      if ("#formDispositivo".length && $(this).val() != "") {
+        const marcaId = $(this).val();
+
+        ModelosBuscados = [];
+
+        const datos = await GetModelo("rastrear/" + marcaId);
+
+        ModelosBuscados = Object.values(datos);
+
+        const select = $("#modelo_producto_reporte");
+
+        let contenido = "";
+
+        ModelosBuscados.forEach((item) => {
+          contenido += `
+          <option value="${item.id_modelos}">${item.modelo}</option>
+          `;
+        });
+
+        // Inyectamos las filas
+        // 2. Inyectamos el HTML al select nativo
+        select.html(contenido);
+
+        if (selectModelo !== null) {
+          select.val(selectModelo).trigger("change");
+          selectModelo = null;
+        } else {
+          // 3. ¡IMPORTANTE! Notificamos a Select2 para que re-renderice la lista
+          select.trigger("change");
+        }
+      } else if ($(this).val() == "") {
+        $("#modelo_producto_reporte").val("").trigger("change");
+      }
+    });
+
     // SUBMIT UNIFICADO (CREAR / EDITAR)
     $("#formDispositivo").on("submit", function (event) {
       event.preventDefault();
@@ -357,6 +403,31 @@ export function renderPageDispositivos() {
           TipoDispositivoBuscados,
         );
       }
+
+      $("#DispositivoModal").modal("hide");
+      selectModelo = null;
+    });
+
+        // SUBMIT 
+    $("#formReporteDispositivo").on("submit", async function (event) {
+      event.preventDefault();
+
+      const accion = $("#buttomMasterReport").attr("action");
+      const formData = new FormData(this);
+
+      const nuevoDispositivo = Object.fromEntries(formData.entries());
+
+      const blob = await PostReportDevice("listaDeviceReport", nuevoDispositivo);
+
+      const urlBlob = URL.createObjectURL(blob);
+      const enlace = document.createElement("a");
+      enlace.href = urlBlob;
+      enlace.download = `reporte_dispositivos_${tipo_dispositivo}.pdf`;
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove(); 
+
+      URL.revokeObjectURL(urlBlob);
 
       $("#DispositivoModal").modal("hide");
       selectModelo = null;
@@ -501,10 +572,12 @@ export function renderPageDispositivos() {
 
     $("#pageDispositivo").on("click", "#reportCreate", async function (event) {
       event.preventDefault();
+      const form = document.getElementById("formReporteDispositivo");
+      if (form) form.reset();
 
-      let tipo_dispositivo = $("#filtroTipo").val();
+      $("#DispositivoReporteModal").modal("show");
 
-      const blob = await PostReportDevice("listaDeviceReport", {
+      /* const blob = await PostReportDevice("listaDeviceReport", {
         tipo: tipo_dispositivo,
       });
 
@@ -514,9 +587,9 @@ export function renderPageDispositivos() {
       enlace.download = `reporte_dispositivos_${tipo_dispositivo}.pdf`;
       document.body.appendChild(enlace);
       enlace.click();
-      enlace.remove();
+      enlace.remove(); */
 
-      URL.revokeObjectURL(urlBlob);
+      //URL.revokeObjectURL(urlBlob);
     });
 
     // ABRIR MODAL EN MODO EDITAR

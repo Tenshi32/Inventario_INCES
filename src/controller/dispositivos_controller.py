@@ -20,18 +20,16 @@ class DispositivosController:
         return self.modelo.get_all_device(offset, limit, search, tipo)
 
     def lista_device_report(self, datos):
-
-        tipo_dispositivo = datos.get('tipo')
-        status = datos.get('status')
-        marca = datos.get('marca')
-        modelo = datos.get('modelo')
+        print(datos)
+        tipo_dispositivo = str(datos.get('tipo_dispositivo_reporte'))
+        status = str(datos.get('status_reporte')) 
+        marca = str(datos.get('marca_producto_reporte'))
+        modelo = str(0)
 
         filtros=[f"Tipo: {tipo_dispositivo}", f"Status: {status}", f"Marca: {marca}", f"Modelo: {modelo}"]
 
         respuesta = self.modelo.get_all_device_report(tipo_dispositivo, status, marca, modelo)
-
-        ReportList(respuesta, filtros)
-
+        print(respuesta)
         return ReportList(respuesta, filtros)
 
     def listar_metricas(self):
