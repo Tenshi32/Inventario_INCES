@@ -31,18 +31,22 @@ class UsuariosModel:
                 conn.close()
 
     def create_usuario(self, datos):
+        cursor = self.db.cursor(dictionary=True)
         sql = "INSERT INTO usuarios (cedula, nombre, apellido, correo, cargo, telefono, status_usuario) " \
         "VALUES (%s, %s, %s, %s, %s, %s, %s)"
       
         try: 
-            self.cursor.execute(sql, tuple(datos))
-            self.conn.commit()
+            cursor.execute(sql, tuple(datos))
+            self.db.commit()
             return self.cursor.lastrowid
 
         except Exception as e:
             self.conn.rollback()
             print(f"Error inesperado: {e}")
             return None
+
+        finally:
+            cursor.close()
 
     def update_usuario(self, datos):
         sql = "UPDATE usuarios SET cedula = %s, nombre = %s, apellido = %s, correo = %s, cargo = %s, telefono = %s, status_usuario = %s" \

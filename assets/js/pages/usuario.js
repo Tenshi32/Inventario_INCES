@@ -147,3 +147,39 @@ $('#DivUsuario').on("click", "#openCreate", function (event) {
 
   $("#UsuarioModal").modal("show");
 });
+
+// VERIFICAR CEDULA
+function ValidacionUnicoUsuario(id_campo) {
+
+  const ajaxConfig = GetUser()
+
+  // let data = await GetDevice("buscar/" + $(this).data("id_dispositivo"));
+  
+  const valorCampo = $(id_campo).val();
+
+  if (valorCampo.length >= 3) {
+
+    const url = "http://localhost:5000/Usuario/Existencia?valorBuscar=" + valorCampo ;
+
+    fetch(url, {
+      method: "GET",
+    })
+
+      .then(response => {
+        if (!response.ok) throw new Error("Error en la red");
+        return response.json();
+      })
+
+      .then(data => {
+        if (data != null) {
+          initializeToast("La Cedula o Telefono ya Existe.", "danger");
+        }
+      })
+
+      .catch(error => {
+        initializeToast("Hubo un problema con la consulta:" + error, "danger");
+        console.error("Hubo un problema con la consulta:", error);
+      });
+  }
+
+}

@@ -5,20 +5,30 @@ ctrl = UsuariosController()
 # Agrupa todas las rutas bajo el prefijo /dependencia
 usuarios_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
-
-@usuarios_bp.route('/crear', methods=['POST'])
-def crear_usuarios():
-    datos = request.get_json(silent=True) or {}
-    return UsuariosController.crear(datos)
-
 @usuarios_bp.route('/listar', methods=['GET'])
 def listar_usuarios():
     datos = request.args
     return ctrl.listar(datos)
 
+
+@usuarios_bp.route('/crear', methods=['POST'])
+def crear_usuarios():
+    datos = request.get_json(silent=True) or {}
+    return ctrl.crear(datos)
+
+
+@usuarios_bp.route('/rastrear/<int:id>', methods=['GET'])
+def existe_usuario(tipo_dispositivo, id):
+    return ctrl.existe(tipo_dispositivo, id)
+
+
+
+
+    # ****************************
+
 @usuarios_bp.route('/rastrear/<int:id>', methods=['GET'])
 def rastrear_usuarios(id):
-    return UsuariosController.rastrear(id)
+    return ctrl.rastrear(id)
 
 @usuarios_bp.route('/actualizar/<int:id>', methods=['PUT'])
 def actualizar_usuarios(id):

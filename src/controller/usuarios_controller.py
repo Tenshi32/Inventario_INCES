@@ -18,7 +18,6 @@ class UsuariosController:
         
         return UsuariosModel.get_all_usuarios(offset, limit, search) 
 
-    @staticmethod
     def validation_field(datos):
         
         # 1. Validar campos obligatorios
@@ -57,30 +56,50 @@ class UsuariosController:
             return {"status": False, "mensaje": "El formato del teléfono no es válido. Debe comenzar con un código de área válido y contener 7 dígitos."}     
 
         return {"status": True}  #Validación exitosa
+    # Lista de Campos para Crear o Editar Dispositivo en Orden
+    def list_field(self, d):
 
-    @staticmethod
-    def crear(datos):
+        valores = [
+            #Datos del Dispositivo
+            d['cedula'],
+            d['nombre'],
+            d['apellido'],
+            d['correo'],
+            d['cargo'],
+            d['telefono'],
+            d['status_usuario'],
+        ]
+        
+        return valores
+
+    def crear(self, datos):
         info = UsuariosModel.get_usuario(datos['cedula'])
 
         if not info:
             return {"status": False, "mensaje": f"El usuario interno ya existe, con el siguiente nombre: {info['nombre']} {info['apellido']}"}
         else:
-            valores = [
-                datos['cedula'],
-                datos['nombre'],
-                datos['apellido'],
-                datos['correo'],
-                datos['cargo'],
-                datos['telefono'],
-                datos['status'],
-            ]
-            retorno = UsuariosModel.create_usuarios(valores)
+            validaciones = self.validation_field(datos)
 
-            if retorno is not None:
-                return {"status": True, "mensaje": "Empleado registrado: " + datos['nombre'] + " " + datos['apellido']}
+            if not validaciones["status"]: 
+                return validaciones
             else:
-                return {"status": False, "mensaje": "No se pudo registrar el Empleado"}
-  
+                valores = self.list_field(datos)        
+                retorno = self.modelo.create_usuario(valores)
+
+                if retorno is not None:
+                    return {"status": True, "mensaje": "Empleado registrado: " + datos['nombre'] + " " + datos['apellido']}
+                else:
+                    return {"status": False, "mensaje": "No se pudo registrar el Empleado"}
+
+    def existe(self, valor):
+        resultado = self.get_usuario(self, valor)
+         
+        if resultado is None:
+            return {"existe": False, "status": False}
+        else:
+            return {"existe": True, "status": True}
+
+#   ***************************************
     @staticmethod
     def rastrear(id):
         if not id:
